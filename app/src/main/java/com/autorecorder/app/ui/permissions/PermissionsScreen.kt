@@ -1,0 +1,209 @@
+package com.autorecorder.app.ui.permissions
+
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.autorecorder.app.util.PermissionUtils
+
+/**
+ * A permission can either be a standard runtime permission (grantable via the
+ * in-app system dialog, no Settings trip) or a "special access" grant that
+ * Android only allows the user to enable from a system screen.
+ *
+ * We NEVER attempt to grant anything silently — that is not possible without
+ * root/exploits, and this app stays within documented APIs. Instead we make the
+ * runtime grants one-tap in-app and take the user straight to the right system
+ * screen for the special-access ones.
+ */
+private sealed interface PermKind {
+    data class Runtime(val permission: String) : PermKind
+    data class SpecialAccess(val settingsIntent: () -> Intent) : PermKind
+}
+
+private data class PermItem(
+    val title: String,
+    val why: String,
+    val granted: Boolean,
+    val kind: PermKind
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PermissionsScreen() {
+    val context = LocalContext.current
+    var refreshKey by remember { mutableIntStateOf(0) }
+
+    // Re-read statuses when returning from a system dialog/screen.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshKey++ }
+
+    // Launcher for a single runtime permission (in-app system dialog).
+    val singleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { refreshKey++ }
+
+    // Launcher for requesting ALL runtime permissions at once ("Grant all").
+    val multiLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { refreshKey++ }
+
+    val runtimePermissions = remember {
+        buildList {
+            add(android.Manifest.permission.RECORD_AUDIO)
+            add(android.Manifest.permission.READ_PHONE_STATE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    val items = remember(refreshKey) {
+        listOf(
+            PermItem(
+                "Microphone",
+                "Needed to include the device mic in recordings.",
+                PermissionUtils.hasMicrophone(context),
+                PermKind.Runtime(android.Manifest.permission.RECORD_AUDIO)
+            ),
+            PermItem(
+                "Notifications",
+                "Required to show the ongoing recording notification (Android 13+).",
+                PermissionUtils.hasNotificationPermission(context),
+                PermKind.Runtime(android.Manifest.permission.POST_NOTIFICATIONS)
+            ),
+            PermItem(
+                "Phone state",
+                "Lets the app detect when a native phone call starts and ends.",
+                PermissionUtils.hasPhoneState(context),
+                PermKind.Runtime(android.Manifest.permission.READ_PHONE_STATE)
+            ),
+            PermItem(
+                "Notification access",
+                "Detects VoIP app calls via their call notifications. Android only lets you enable this from its own screen.",
+                PermissionUtils.hasNotificationListenerAccess(context),
+                PermKind.SpecialAccess { Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
+            ),
+            PermItem(
+                "Accessibility (optional)",
+                "Improves call detection for apps with inconsistent notifications. Android only lets you enable this from its own screen.",
+                PermissionUtils.hasAccessibilityAccess(context),
+                PermKind.SpecialAccess { Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
+            ),
+            PermItem(
+                "Ignore battery optimization",
+                "Strongly recommended: keeps the armed recording session and call detection alive in the background. Your phone otherwise kills them.",
+                PermissionUtils.isIgnoringBatteryOptimizations(context),
+                PermKind.SpecialAccess {
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = android.net.Uri.parse("package:${context.packageName}")
+                    }
+                }
+            )
+        )
+    }
+
+    val allRuntimeGranted = items
+        .filter { it.kind is PermKind.Runtime }
+        .all { it.granted }
+
+    Scaffold(topBar = { TopAppBar(title = { Text("Permissions") }) }) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
+            Text(
+                "Screen capture always uses Android's own MediaProjection consent dialog, shown each session. The permissions below are standard, user-granted access — nothing is granted silently.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            // One tap requests every runtime permission at once, in-app.
+            Button(
+                onClick = { multiLauncher.launch(runtimePermissions.toTypedArray()) },
+                enabled = !allRuntimeGranted,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+            ) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                Text(
+                    if (allRuntimeGranted) "  Core permissions granted" else "  Grant all (mic, notifications, phone)",
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+            Text(
+                "\"Grant all\" covers the standard permissions in one prompt. Notification access and accessibility must still be switched on from their system screen — that's an Android rule no app can skip.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            items.forEach { item ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    Row(
+                        Modifier.padding(16.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            if (item.granted) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                            contentDescription = null,
+                            tint = if (item.granted) Color(0xFF2E7D32) else MaterialTheme.colorScheme.outline
+                        )
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(item.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (!item.granted) {
+                                when (val kind = item.kind) {
+                                    is PermKind.Runtime -> OutlinedButton(
+                                        onClick = { singleLauncher.launch(kind.permission) },
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    ) { Text("Grant") }
+
+                                    is PermKind.SpecialAccess -> OutlinedButton(
+                                        onClick = { context.startActivity(kind.settingsIntent()) },
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    ) { Text("Open system screen") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

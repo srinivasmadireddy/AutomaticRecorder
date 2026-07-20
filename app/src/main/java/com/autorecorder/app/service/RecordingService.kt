@@ -1,0 +1,362 @@
+package com.autorecorder.app.service
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
+import com.autorecorder.app.AutoRecorderApp
+import com.autorecorder.app.R
+import com.autorecorder.app.database.RecordingEntity
+import com.autorecorder.app.model.CallSource
+import com.autorecorder.app.model.RecordingState
+import com.autorecorder.app.recorder.ProjectionToken
+import com.autorecorder.app.recorder.ScreenRecorder
+import com.autorecorder.app.repository.RecordingRepository
+import com.autorecorder.app.repository.SettingsRepository
+import com.autorecorder.app.ui.MainActivity
+import com.autorecorder.app.util.AppLog
+import com.autorecorder.app.util.MediaUtils
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
+
+/**
+ * Foreground service that owns the screen-capture session.
+ *
+ * Modes:
+ *  - ARMED (persistent): projection held open, waiting for calls. Enabled when
+ *    the user turns on auto-record and grants consent once in the foreground.
+ *    The recording indicator stays visible while armed.
+ *  - RECORDING: a call (or manual capture) is being recorded, reusing the armed
+ *    projection — no new consent dialog needed.
+ *  - ONE-SHOT: a manual "quick record" when auto-record is off; records, then
+ *    tears the session down.
+ */
+@AndroidEntryPoint
+class RecordingService : LifecycleService() {
+
+    @Inject lateinit var repository: RecordingRepository
+    @Inject lateinit var settingsRepository: SettingsRepository
+
+    private var recorder: ScreenRecorder? = null
+    private var activeSource: CallSource = CallSource.MANUAL
+    private var persistentArmed: Boolean = false
+
+    val armed: Boolean get() = recorder?.isArmed == true
+    private val recording: Boolean get() = recorder?.isRecording == true
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
+
+    override fun onDestroy() {
+        runCatching { recorder?.release() }
+        recorder = null
+        instance = null
+        armedState.value = false
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent): IBinder? {
+        super.onBind(intent)
+        return null
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        when (intent?.action) {
+            ACTION_ARM -> handleArm()
+            ACTION_RECORD_ONESHOT -> handleRecord(CallSource.MANUAL, oneShot = true)
+            ACTION_STOP -> handleStop()
+            ACTION_DISARM -> handleDisarm()
+            else -> AppLog.w("RecordingService", "Unknown action: ${intent?.action}")
+        }
+        return START_NOT_STICKY
+    }
+
+    // --- Public entry points callable from a background context (service is FGS) ---
+
+    fun recordFromExternal(source: CallSource) = handleRecord(source, oneShot = false)
+    fun stopFromExternal() = handleStop()
+    fun disarmFromExternal() = handleDisarm()
+
+    // --- Handlers ---
+
+    private fun handleArm() {
+        startForegroundInternal(recording = false)
+        if (armed) {
+            AppLog.d("RecordingService", "Already armed")
+            return
+        }
+        persistentArmed = true
+        lifecycleScope.launch {
+            try {
+                val settings = settingsRepository.settings.first()
+                val projection = createProjection() ?: error("No projection (consent missing)")
+                val screenRecorder = ScreenRecorder(this@RecordingService)
+                screenRecorder.arm(projection, settings.resolution)
+                recorder = screenRecorder
+                armedState.value = true
+                // Token is single-use; the live projection now carries the session.
+                ProjectionToken.clear()
+                repository.logActivity("ARMED", "Auto-record armed; waiting for calls")
+            } catch (t: Throwable) {
+                AppLog.e("RecordingService", "Arm failed", t)
+                _state.value = RecordingState.Error(t.message ?: "Arm failed")
+                handleDisarm()
+            }
+        }
+    }
+
+    private fun handleRecord(source: CallSource, oneShot: Boolean) {
+        if (recording) {
+            AppLog.w("RecordingService", "Record ignored; already recording")
+            return
+        }
+        startForegroundInternal(recording = true, source = source)
+        activeSource = source
+        lifecycleScope.launch {
+            try {
+                val settings = settingsRepository.settings.first()
+
+                // If not armed yet (one-shot manual), arm now from the token.
+                if (recorder?.isArmed != true) {
+                    val projection = createProjection() ?: error("No projection (consent missing)")
+                    val sr = ScreenRecorder(this@RecordingService)
+                    sr.arm(projection, settings.resolution)
+                    recorder = sr
+                    armedState.value = true
+                    ProjectionToken.clear()
+                    if (oneShot) persistentArmed = false
+                }
+
+                val outputDir = MediaUtils.recordingsDir(this@RecordingService)
+                val outputFile = File(outputDir, MediaUtils.newFileName(source))
+                recorder!!.startRecording(
+                    output = outputFile,
+                    bitrate = settings.bitrate,
+                    recordAudio = settings.recordMicrophone
+                )
+                _state.value = RecordingState.Recording(
+                    source = source,
+                    startedAtMillis = System.currentTimeMillis(),
+                    outputPath = outputFile.absolutePath
+                )
+                repository.logActivity("RECORDING_STARTED", "Recording ${source.displayName}")
+            } catch (t: Throwable) {
+                AppLog.e("RecordingService", "Start recording failed", t)
+                _state.value = RecordingState.Error(t.message ?: "Start failed")
+                repository.logActivity("RECORDING_ERROR", t.message ?: "Start failed")
+                handleStop()
+            }
+        }
+    }
+
+    private fun handleStop() {
+        val active = recorder
+        lifecycleScope.launch {
+            try {
+                if (active != null && active.isRecording) {
+                    val durationMillis = active.stopRecording()
+                    val file = active.currentFile()
+                    when {
+                        !active.lastStopSucceeded -> {
+                            // Encoder failed to finalize — the file is corrupt. Discard it
+                            // instead of adding an unplayable entry to the gallery.
+                            AppLog.w("RecordingService", "Discarding corrupt recording (stop failed)")
+                            file?.let { runCatching { it.delete() } }
+                            repository.logActivity("RECORDING_ERROR", "Recording discarded: encoder stop failed")
+                        }
+                        file != null && file.exists() && file.length() > 0 ->
+                            finalizeRecording(file, durationMillis, activeSource)
+                        else ->
+                            AppLog.w("RecordingService", "Output missing/empty; nothing saved")
+                    }
+                }
+            } catch (t: Throwable) {
+                AppLog.e("RecordingService", "Error while stopping", t)
+            } finally {
+                _state.value = RecordingState.Idle
+                if (persistentArmed && recorder?.isArmed == true) {
+                    // Stay armed for the next call; refresh the standby notification.
+                    startForegroundInternal(recording = false)
+                } else {
+                    handleDisarm()
+                }
+            }
+        }
+    }
+
+    private fun handleDisarm() {
+        runCatching { recorder?.release() }
+        recorder = null
+        persistentArmed = false
+        armedState.value = false
+        _state.value = RecordingState.Idle
+        ProjectionToken.clear()
+        stopForegroundCompat()
+        stopSelf()
+        lifecycleScope.launch { repository.logActivity("DISARMED", "Recording session ended") }
+    }
+
+    private suspend fun finalizeRecording(file: File, durationMillis: Long, source: CallSource) {
+        val settings = settingsRepository.settings.first()
+        val thumbnail = MediaUtils.generateThumbnail(this, file)
+        val entity = RecordingEntity(
+            title = file.nameWithoutExtension,
+            filePath = file.absolutePath,
+            thumbnailPath = thumbnail?.absolutePath,
+            createdAtMillis = System.currentTimeMillis(),
+            durationMillis = durationMillis,
+            sizeBytes = file.length(),
+            sourceName = source.displayName,
+            resolutionLabel = settings.resolution.label,
+            hasAudio = settings.recordMicrophone
+        )
+        repository.add(entity)
+        if (settings.deleteOldWhenFull) {
+            repository.enforceStorageCap(settings.maxStorageMb.toLong() * 1024L * 1024L)
+        }
+    }
+
+    private fun createProjection(): MediaProjection? {
+        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        val data = ProjectionToken.data ?: return null
+        return manager.getMediaProjection(ProjectionToken.resultCode, data)
+    }
+
+    private fun startForegroundInternal(recording: Boolean, source: CallSource = activeSource) {
+        val notification = buildNotification(recording, source)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun buildNotification(recording: Boolean, source: CallSource): Notification {
+        val openIntent = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val stopIntent = PendingIntent.getService(
+            this, 1,
+            Intent(this, RecordingService::class.java).apply {
+                action = if (recording) ACTION_STOP else ACTION_DISARM
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val title = if (recording) getString(R.string.notif_recording_title)
+        else getString(R.string.notif_armed_title)
+        val text = if (recording) getString(R.string.notif_recording_text, source.displayName)
+        else getString(R.string.notif_armed_text)
+        val actionLabel = if (recording) getString(R.string.action_stop) else getString(R.string.action_disarm)
+
+        return NotificationCompat.Builder(this, AutoRecorderApp.CHANNEL_RECORDING)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setSmallIcon(R.drawable.ic_record)
+            .setContentIntent(openIntent)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .addAction(if (recording) R.drawable.ic_stop else R.drawable.ic_record, actionLabel, stopIntent)
+            .build()
+    }
+
+    private fun stopForegroundCompat() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION") stopForeground(true)
+        }
+    }
+
+    companion object {
+        const val ACTION_ARM = "com.autorecorder.app.action.ARM"
+        const val ACTION_RECORD_ONESHOT = "com.autorecorder.app.action.RECORD_ONESHOT"
+        const val ACTION_STOP = "com.autorecorder.app.action.STOP"
+        const val ACTION_DISARM = "com.autorecorder.app.action.DISARM"
+        private const val NOTIFICATION_ID = 1001
+
+        @Volatile private var instance: RecordingService? = null
+
+        private val _state = MutableStateFlow<RecordingState>(RecordingState.Idle)
+        val state: StateFlow<RecordingState> = _state
+
+        /** True while a capture session is armed (or recording). */
+        val armedState = MutableStateFlow(false)
+
+        val isArmed: Boolean get() = instance?.armed == true
+
+        /** Arm the session after foreground consent (auto-record ON). */
+        fun arm(context: Context) {
+            val intent = Intent(context, RecordingService::class.java).apply { action = ACTION_ARM }
+            startService(context, intent)
+        }
+
+        /** One-shot manual capture after foreground consent (auto-record OFF). */
+        fun recordOneShot(context: Context) {
+            val intent = Intent(context, RecordingService::class.java).apply { action = ACTION_RECORD_ONESHOT }
+            startService(context, intent)
+        }
+
+        /** Start recording NOW using the armed session (call detected). Background-safe. */
+        fun recordNow(context: Context, source: CallSource) {
+            val live = instance
+            if (live != null && live.armed) {
+                live.recordFromExternal(source)
+            } else {
+                AppLog.w("RecordingService", "recordNow ignored: session not armed")
+            }
+        }
+
+        /** Stop the current recording (call ended). Background-safe. */
+        fun stopRecording(context: Context) {
+            val live = instance
+            if (live != null) {
+                live.stopFromExternal()
+            } else {
+                val intent = Intent(context, RecordingService::class.java).apply { action = ACTION_STOP }
+                runCatching { context.startService(intent) }
+            }
+        }
+
+        /** Tear the session down entirely (auto-record OFF / user stop). */
+        fun disarm(context: Context) {
+            val live = instance
+            if (live != null) {
+                live.disarmFromExternal()
+            } else {
+                val intent = Intent(context, RecordingService::class.java).apply { action = ACTION_DISARM }
+                runCatching { context.startService(intent) }
+            }
+        }
+
+        private fun startService(context: Context, intent: Intent) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+    }
+}

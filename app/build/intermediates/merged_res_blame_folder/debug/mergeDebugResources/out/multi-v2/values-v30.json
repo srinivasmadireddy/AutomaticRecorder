@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.autorecorder.app-mergeDebugResources-69:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\3fc8fe0ac0a5d5a96f689fd27ee068df\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        }
+    ]
+}

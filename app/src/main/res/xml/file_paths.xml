@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Exposes the app-private recordings dir for sharing via FileProvider. -->
+    <external-files-path name="recordings" path="recordings/" />
+    <external-files-path name="thumbnails" path="thumbnails/" />
+</paths>

@@ -1,0 +1,84 @@
+package com.autorecorder.app.util
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import com.autorecorder.app.model.CallSource
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+/** File-system and media helpers for recordings, kept off the main thread. */
+object MediaUtils {
+
+    private val FILE_STAMP = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+
+    /** App-private recordings directory (scoped storage, no permission needed). */
+    fun recordingsDir(context: Context): File {
+        val dir = File(context.getExternalFilesDir(null), "recordings")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun thumbnailsDir(context: Context): File {
+        val dir = File(context.getExternalFilesDir(null), "thumbnails")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun newFileName(source: CallSource): String {
+        val stamp = FILE_STAMP.format(Date())
+        val tag = source.name.lowercase(Locale.US)
+        return "rec_${tag}_$stamp.mp4"
+    }
+
+    /** Extract a single frame as a JPEG thumbnail. Returns null on failure. */
+    fun generateThumbnail(context: Context, videoFile: File): File? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(videoFile.absolutePath)
+            val frame: Bitmap = retriever.getFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                ?: retriever.frameAtTimeFallback() ?: return null
+            val out = File(thumbnailsDir(context), videoFile.nameWithoutExtension + ".jpg")
+            FileOutputStream(out).use { stream ->
+                frame.compress(Bitmap.CompressFormat.JPEG, 80, stream)
+            }
+            frame.recycle()
+            out
+        } catch (t: Throwable) {
+            AppLog.e("MediaUtils", "Thumbnail failed for ${videoFile.name}", t)
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
+    private fun MediaMetadataRetriever.frameAtTimeFallback(): Bitmap? =
+        runCatching { getFrameAtTime(0) }.getOrNull()
+
+    fun formatDuration(millis: Long): String {
+        val hours = TimeUnit.MILLISECONDS.toHours(millis)
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60
+        val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60
+        return if (hours > 0) String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        else String.format(Locale.US, "%d:%02d", minutes, seconds)
+    }
+
+    fun formatSize(bytes: Long): String {
+        if (bytes <= 0) return "0 B"
+        val units = arrayOf("B", "KB", "MB", "GB")
+        var value = bytes.toDouble()
+        var unit = 0
+        while (value >= 1024 && unit < units.lastIndex) {
+            value /= 1024
+            unit++
+        }
+        return String.format(Locale.US, "%.1f %s", value, units[unit])
+    }
+
+    fun formatDateTime(millis: Long): String =
+        SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault()).format(Date(millis))
+}

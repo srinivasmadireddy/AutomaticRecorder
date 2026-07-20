@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Recordings and thumbnails are excluded from cloud backup (they can be large
+         and are user-private). The settings DataStore is allowed. -->
+    <exclude domain="external" path="recordings/" />
+    <exclude domain="external" path="thumbnails/" />
+</full-backup-content>

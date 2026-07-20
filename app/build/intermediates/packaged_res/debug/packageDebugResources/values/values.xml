@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#5B3FBF</color>
+    <string name="accessibility_description">Detects when a supported calling app shows its call screen so recording can start. Used only for call detection; does not read message content or automate the UI.</string>
+    <string name="accessibility_label">Auto Recorder call detection (accessibility)</string>
+    <string name="action_disarm">Turn off</string>
+    <string name="action_stop">Stop</string>
+    <string name="app_name">Auto Recorder</string>
+    <string name="channel_recording_desc">Shown while a recording is in progress.</string>
+    <string name="channel_recording_name">Recording</string>
+    <string name="channel_service_desc">Keeps the recorder running in the background.</string>
+    <string name="channel_service_name">Recorder service</string>
+    <string name="notif_armed_text">Waiting for a call. Recording will start automatically.</string>
+    <string name="notif_armed_title">Auto-record is armed</string>
+    <string name="notif_recording_text">Recording %1$s</string>
+    <string name="notif_recording_title">Recording in progress</string>
+    <string name="notif_service_text">Waiting for a call to record.</string>
+    <string name="notif_service_title">Automatic Recorder is running</string>
+    <string name="notification_listener_label">Auto Recorder call detection</string>
+    <style name="Theme.AutoRecorder" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.Transparent" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

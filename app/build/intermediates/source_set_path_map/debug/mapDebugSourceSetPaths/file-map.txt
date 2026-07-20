@@ -1,0 +1,73 @@
+com.autorecorder.app-media-1.7.0-0 C:\Users\smadi\.gradle\caches\8.9\transforms\0540f6aa75d323566b86a406dd6a189f\transformed\media-1.7.0\res
+com.autorecorder.app-lifecycle-viewmodel-ktx-2.8.6-1 C:\Users\smadi\.gradle\caches\8.9\transforms\0a2b5412262789c89063959f7922a158\transformed\lifecycle-viewmodel-ktx-2.8.6\res
+com.autorecorder.app-lifecycle-process-2.8.6-2 C:\Users\smadi\.gradle\caches\8.9\transforms\0b40c3dddc6554bd6a59520aa0b02d7d\transformed\lifecycle-process-2.8.6\res
+com.autorecorder.app-lifecycle-livedata-core-ktx-2.8.6-3 C:\Users\smadi\.gradle\caches\8.9\transforms\0bbcb993057cd03017c570d48885317c\transformed\lifecycle-livedata-core-ktx-2.8.6\res
+com.autorecorder.app-savedstate-ktx-1.2.1-4 C:\Users\smadi\.gradle\caches\8.9\transforms\1074f2de2b803193c76cdaed84a90c49\transformed\savedstate-ktx-1.2.1\res
+com.autorecorder.app-lifecycle-viewmodel-savedstate-2.8.6-5 C:\Users\smadi\.gradle\caches\8.9\transforms\1cf1c076187e1880866c3ba3980cadba\transformed\lifecycle-viewmodel-savedstate-2.8.6\res
+com.autorecorder.app-recyclerview-1.3.0-6 C:\Users\smadi\.gradle\caches\8.9\transforms\1dbbc0511469fc45b620e8dcda609eed\transformed\recyclerview-1.3.0\res
+com.autorecorder.app-material-release-7 C:\Users\smadi\.gradle\caches\8.9\transforms\2b0998f1ed051ebe92be46aab09823b6\transformed\material-release\res
+com.autorecorder.app-navigation-runtime-ktx-2.8.2-8 C:\Users\smadi\.gradle\caches\8.9\transforms\2f194110006f4d2241fae0836d3ccb1f\transformed\navigation-runtime-ktx-2.8.2\res
+com.autorecorder.app-lifecycle-runtime-release-9 C:\Users\smadi\.gradle\caches\8.9\transforms\30440bc63b455bbe905a1f3c41437d0c\transformed\lifecycle-runtime-release\res
+com.autorecorder.app-animation-release-10 C:\Users\smadi\.gradle\caches\8.9\transforms\3270bee62fefb5012a5e43a4af13bffb\transformed\animation-release\res
+com.autorecorder.app-datastore-release-11 C:\Users\smadi\.gradle\caches\8.9\transforms\377b8cabb0d89780ee5f13462885c3db\transformed\datastore-release\res
+com.autorecorder.app-emoji2-1.3.0-12 C:\Users\smadi\.gradle\caches\8.9\transforms\3d5d996ae50021b949a895c0f860f3e9\transformed\emoji2-1.3.0\res
+com.autorecorder.app-material3-release-13 C:\Users\smadi\.gradle\caches\8.9\transforms\3fc8fe0ac0a5d5a96f689fd27ee068df\transformed\material3-release\res
+com.autorecorder.app-activity-1.9.2-14 C:\Users\smadi\.gradle\caches\8.9\transforms\46407230bfcee4d51c1488189666d8ec\transformed\activity-1.9.2\res
+com.autorecorder.app-sqlite-framework-2.4.0-15 C:\Users\smadi\.gradle\caches\8.9\transforms\4b7732e6edc008c89159bfcbeab431ab\transformed\sqlite-framework-2.4.0\res
+com.autorecorder.app-room-ktx-2.6.1-16 C:\Users\smadi\.gradle\caches\8.9\transforms\4c863791103b6020d9ed1dea16707650\transformed\room-ktx-2.6.1\res
+com.autorecorder.app-navigation-runtime-2.8.2-17 C:\Users\smadi\.gradle\caches\8.9\transforms\4c8f19ca2e162ae984c6abbe22b10150\transformed\navigation-runtime-2.8.2\res
+com.autorecorder.app-activity-ktx-1.9.2-18 C:\Users\smadi\.gradle\caches\8.9\transforms\4d0e6c319b5801a9d0fe644bcd85514b\transformed\activity-ktx-1.9.2\res
+com.autorecorder.app-hilt-navigation-compose-1.2.0-19 C:\Users\smadi\.gradle\caches\8.9\transforms\538314771f4c9c2b8a48f957ffb04ab2\transformed\hilt-navigation-compose-1.2.0\res
+com.autorecorder.app-ui-geometry-release-20 C:\Users\smadi\.gradle\caches\8.9\transforms\55a1d4debffd806d7658f1d5de7118ac\transformed\ui-geometry-release\res
+com.autorecorder.app-lifecycle-runtime-compose-release-21 C:\Users\smadi\.gradle\caches\8.9\transforms\56f45aa6bfab2de70961586e46d4d3c0\transformed\lifecycle-runtime-compose-release\res
+com.autorecorder.app-ui-util-release-22 C:\Users\smadi\.gradle\caches\8.9\transforms\5868ca40f1f80e696a564ccd8e8e12ab\transformed\ui-util-release\res
+com.autorecorder.app-lifecycle-viewmodel-compose-release-23 C:\Users\smadi\.gradle\caches\8.9\transforms\5e0c4caff968395a88090b815b9228fa\transformed\lifecycle-viewmodel-compose-release\res
+com.autorecorder.app-fragment-1.5.1-24 C:\Users\smadi\.gradle\caches\8.9\transforms\6ae9da9da0a0862c5991eaafd37f60e6\transformed\fragment-1.5.1\res
+com.autorecorder.app-activity-compose-1.9.2-25 C:\Users\smadi\.gradle\caches\8.9\transforms\6c743687125784c0de8e694fa7eba06d\transformed\activity-compose-1.9.2\res
+com.autorecorder.app-annotation-experimental-1.4.1-26 C:\Users\smadi\.gradle\caches\8.9\transforms\71a2b30e067af4b9b52f189903634a94\transformed\annotation-experimental-1.4.1\res
+com.autorecorder.app-lifecycle-viewmodel-release-27 C:\Users\smadi\.gradle\caches\8.9\transforms\7cf97f6b5834c1bbbb97221cbe27be42\transformed\lifecycle-viewmodel-release\res
+com.autorecorder.app-ui-text-release-28 C:\Users\smadi\.gradle\caches\8.9\transforms\80ebd62c7d6e6ce914a68f4a089eefa4\transformed\ui-text-release\res
+com.autorecorder.app-hilt-navigation-1.2.0-29 C:\Users\smadi\.gradle\caches\8.9\transforms\8196aadff9b9f4b1b6d98102527abb41\transformed\hilt-navigation-1.2.0\res
+com.autorecorder.app-material-ripple-release-30 C:\Users\smadi\.gradle\caches\8.9\transforms\81c4a7a4567d3177b2e9ad4256d42195\transformed\material-ripple-release\res
+com.autorecorder.app-foundation-release-31 C:\Users\smadi\.gradle\caches\8.9\transforms\827568a759115dea9eef3e40b23b88bb\transformed\foundation-release\res
+com.autorecorder.app-material-icons-core-release-32 C:\Users\smadi\.gradle\caches\8.9\transforms\83de2e93ca052ad269b4fd3698921df4\transformed\material-icons-core-release\res
+com.autorecorder.app-datastore-preferences-release-33 C:\Users\smadi\.gradle\caches\8.9\transforms\84279165e6639e7b2ddfe1154e30b756\transformed\datastore-preferences-release\res
+com.autorecorder.app-customview-poolingcontainer-1.0.0-34 C:\Users\smadi\.gradle\caches\8.9\transforms\85289a654ad237ec4ab6f5f946dea286\transformed\customview-poolingcontainer-1.0.0\res
+com.autorecorder.app-coil-base-2.7.0-35 C:\Users\smadi\.gradle\caches\8.9\transforms\8ed1b883a57adefc1a98f48beac8f7f8\transformed\coil-base-2.7.0\res
+com.autorecorder.app-ui-tooling-release-36 C:\Users\smadi\.gradle\caches\8.9\transforms\96595a968223f875e1a7db638a521ce6\transformed\ui-tooling-release\res
+com.autorecorder.app-lifecycle-service-2.8.6-37 C:\Users\smadi\.gradle\caches\8.9\transforms\9b037a8290abe2ec58d8d1d4f71550ed\transformed\lifecycle-service-2.8.6\res
+com.autorecorder.app-core-runtime-2.2.0-38 C:\Users\smadi\.gradle\caches\8.9\transforms\9e9d61d538b832450767db4d21ad375e\transformed\core-runtime-2.2.0\res
+com.autorecorder.app-lifecycle-runtime-ktx-release-39 C:\Users\smadi\.gradle\caches\8.9\transforms\a21f9e209f6252c34b39ec68e9ded8ce\transformed\lifecycle-runtime-ktx-release\res
+com.autorecorder.app-lifecycle-livedata-core-2.8.6-40 C:\Users\smadi\.gradle\caches\8.9\transforms\a4e693f21306b9578d663bdd0408b6fc\transformed\lifecycle-livedata-core-2.8.6\res
+com.autorecorder.app-navigation-common-ktx-2.8.2-41 C:\Users\smadi\.gradle\caches\8.9\transforms\a6dfed05d79e77cceefd57e5a9a832f1\transformed\navigation-common-ktx-2.8.2\res
+com.autorecorder.app-ui-tooling-data-release-42 C:\Users\smadi\.gradle\caches\8.9\transforms\a7285e831abed0e5e053e2762409f0af\transformed\ui-tooling-data-release\res
+com.autorecorder.app-runtime-release-43 C:\Users\smadi\.gradle\caches\8.9\transforms\ace7136c4ef9b1701508ca03b6502491\transformed\runtime-release\res
+com.autorecorder.app-appcompat-resources-1.6.1-44 C:\Users\smadi\.gradle\caches\8.9\transforms\af0b6e221ec4792d9b0a9133709a6fa7\transformed\appcompat-resources-1.6.1\res
+com.autorecorder.app-navigation-compose-2.8.2-45 C:\Users\smadi\.gradle\caches\8.9\transforms\b8367196ea36f5c3a82f900686b808ed\transformed\navigation-compose-2.8.2\res
+com.autorecorder.app-startup-runtime-1.1.1-46 C:\Users\smadi\.gradle\caches\8.9\transforms\c22849ac7f35f1b8065568b197b84d26\transformed\startup-runtime-1.1.1\res
+com.autorecorder.app-sqlite-2.4.0-47 C:\Users\smadi\.gradle\caches\8.9\transforms\c411c4aa3328a2b881194242043045a5\transformed\sqlite-2.4.0\res
+com.autorecorder.app-ui-release-48 C:\Users\smadi\.gradle\caches\8.9\transforms\c6b9b9e3d3065d2147554146ab940807\transformed\ui-release\res
+com.autorecorder.app-navigation-common-2.8.2-49 C:\Users\smadi\.gradle\caches\8.9\transforms\c8ca3255746870ba69c36fa70a6f5807\transformed\navigation-common-2.8.2\res
+com.autorecorder.app-core-1.13.1-50 C:\Users\smadi\.gradle\caches\8.9\transforms\ca5cc4dd0fff1b2d3eb31ab858c13ae3\transformed\core-1.13.1\res
+com.autorecorder.app-runtime-saveable-release-51 C:\Users\smadi\.gradle\caches\8.9\transforms\ce45a990f14cc70d0ab415da84115b1b\transformed\runtime-saveable-release\res
+com.autorecorder.app-savedstate-1.2.1-52 C:\Users\smadi\.gradle\caches\8.9\transforms\d1bdde489ead01e59806b04a5b3aba30\transformed\savedstate-1.2.1\res
+com.autorecorder.app-material-icons-extended-release-53 C:\Users\smadi\.gradle\caches\8.9\transforms\d8445980a575314017f5c12900141d6e\transformed\material-icons-extended-release\res
+com.autorecorder.app-ui-unit-release-54 C:\Users\smadi\.gradle\caches\8.9\transforms\d993727e58c5235b2cd221643706a7db\transformed\ui-unit-release\res
+com.autorecorder.app-profileinstaller-1.3.1-55 C:\Users\smadi\.gradle\caches\8.9\transforms\dad9c3b0073057191fd72e4e098067a1\transformed\profileinstaller-1.3.1\res
+com.autorecorder.app-foundation-layout-release-56 C:\Users\smadi\.gradle\caches\8.9\transforms\dd16559e49313acd591fe781d2291393\transformed\foundation-layout-release\res
+com.autorecorder.app-media3-ui-1.4.1-57 C:\Users\smadi\.gradle\caches\8.9\transforms\dfbb13a8da75b6cbcead7ad101ee4a46\transformed\media3-ui-1.4.1\res
+com.autorecorder.app-ui-graphics-release-58 C:\Users\smadi\.gradle\caches\8.9\transforms\e1a5d1c7b316d9cfd4a4fbc0c23e06ad\transformed\ui-graphics-release\res
+com.autorecorder.app-lifecycle-livedata-2.8.6-59 C:\Users\smadi\.gradle\caches\8.9\transforms\e31cd139db4778235a512f2a20215aba\transformed\lifecycle-livedata-2.8.6\res
+com.autorecorder.app-media3-exoplayer-1.4.1-60 C:\Users\smadi\.gradle\caches\8.9\transforms\e35a6f5e95d99d407a85d5f11b30bb8b\transformed\media3-exoplayer-1.4.1\res
+com.autorecorder.app-core-ktx-1.13.1-61 C:\Users\smadi\.gradle\caches\8.9\transforms\e4ce3fb698bb8bb54250e937a1e33e31\transformed\core-ktx-1.13.1\res
+com.autorecorder.app-datastore-core-release-62 C:\Users\smadi\.gradle\caches\8.9\transforms\ebdf5fe1e0bee5197903b16ad594dd15\transformed\datastore-core-release\res
+com.autorecorder.app-graphics-path-1.0.1-63 C:\Users\smadi\.gradle\caches\8.9\transforms\f03e3b7fc89257804ef8555802b319de\transformed\graphics-path-1.0.1\res
+com.autorecorder.app-room-runtime-2.6.1-64 C:\Users\smadi\.gradle\caches\8.9\transforms\f1a3c076f658d433eb82be6b6797aa23\transformed\room-runtime-2.6.1\res
+com.autorecorder.app-ui-tooling-preview-release-65 C:\Users\smadi\.gradle\caches\8.9\transforms\f406cd282c6af4918b5ddac2a6765e96\transformed\ui-tooling-preview-release\res
+com.autorecorder.app-animation-core-release-66 C:\Users\smadi\.gradle\caches\8.9\transforms\f89179bab3e009ee7174313b0f0da0c6\transformed\animation-core-release\res
+com.autorecorder.app-resValues-67 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\build\generated\res\resValues\debug
+com.autorecorder.app-packageDebugResources-68 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.autorecorder.app-packageDebugResources-69 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.autorecorder.app-debug-70 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.autorecorder.app-debug-71 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\debug\res
+com.autorecorder.app-main-72 C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\res
