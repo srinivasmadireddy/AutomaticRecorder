@@ -87,7 +87,8 @@ class ProjectionRearmActivity : ComponentActivity() {
 
         projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         AppLog.i("Rearm", "PROJECTION_DIALOG_SHOWN")
-        runCatching { consentLauncher.launch(projectionManager.createScreenCaptureIntent()) }
+        // Full-screen only — no "share a single app" option.
+        runCatching { consentLauncher.launch(projectionManager.fullScreenCaptureIntent()) }
             .onFailure {
                 AppLog.e("Rearm", "Failed to launch consent dialog", it)
                 PendingRecording.clear()

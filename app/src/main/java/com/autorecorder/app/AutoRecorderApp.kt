@@ -5,9 +5,15 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.autorecorder.app.detection.UnlockRearmReceiver
+import com.autorecorder.app.recorder.RearmPolicy
+import com.autorecorder.app.repository.SettingsRepository
 import com.autorecorder.app.security.LockGate
 import com.autorecorder.app.security.SecurityRepository
 import com.autorecorder.app.util.AppLog
@@ -16,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
@@ -27,6 +34,7 @@ import javax.inject.Inject
 class AutoRecorderApp : Application() {
 
     @Inject lateinit var securityRepository: SecurityRepository
+    @Inject lateinit var settingsRepository: SettingsRepository
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -36,12 +44,36 @@ class AutoRecorderApp : Application() {
         createNotificationChannels()
         observeLockSettings()
         registerLockLifecycleObserver()
+        observeAutoRecordPolicy()
+        registerUnlockRearmReceiver()
     }
 
     private fun observeLockSettings() {
         securityRepository.reLockOnBackground
             .onEach { LockGate.reLockOnBackground = it }
             .launchIn(appScope)
+    }
+
+    /** Mirror the auto-record setting so the unlock receiver can act on it. */
+    private fun observeAutoRecordPolicy() {
+        settingsRepository.settings
+            .map { it.autoRecordEnabled }
+            .onEach { RearmPolicy.autoRecordEnabled = it }
+            .launchIn(appScope)
+    }
+
+    /**
+     * Process-wide receiver for device unlock (ACTION_USER_PRESENT). Survives the
+     * recording service being stopped when the projection is revoked, so it can
+     * auto-launch the one-tap re-arm consent after the user unlocks.
+     */
+    private fun registerUnlockRearmReceiver() {
+        ContextCompat.registerReceiver(
+            this,
+            UnlockRearmReceiver(),
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
     private fun registerLockLifecycleObserver() {

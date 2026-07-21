@@ -33,7 +33,7 @@ class CallNotificationListener : NotificationListenerService() {
         if (!isCallNotification(sbn)) return
         if (activePackages.add(sbn.packageName)) {
             AppLog.i("NotifListener", "Call notification from ${source.displayName}")
-            coordinator.onCallStarted(source)
+            coordinator.onVoipIncoming(source)
         }
     }
 
@@ -41,8 +41,11 @@ class CallNotificationListener : NotificationListenerService() {
         sbn ?: return
         val source = CallSource.fromPackage(sbn.packageName) ?: return
         if (activePackages.remove(sbn.packageName)) {
+            // NOTE: notification removal is a FALSE end signal — it fires mid-call
+            // when the call UI changes. The coordinator ignores it; only
+            // PhoneState IDLE ends the call.
             AppLog.i("NotifListener", "Call notification removed for ${source.displayName}")
-            coordinator.onCallEnded(source)
+            coordinator.onVoipSignalLost(source)
         }
     }
 

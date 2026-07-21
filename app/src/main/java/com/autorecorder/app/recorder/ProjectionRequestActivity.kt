@@ -50,7 +50,8 @@ class ProjectionRequestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        launcher.launch(projectionManager.createScreenCaptureIntent())
+        // Full-screen only — no "share a single app" option.
+        launcher.launch(projectionManager.fullScreenCaptureIntent())
     }
 
     companion object {
@@ -58,15 +59,17 @@ class ProjectionRequestActivity : ComponentActivity() {
         const val PURPOSE_ARM = "arm"
         const val PURPOSE_ONESHOT = "oneshot"
 
+        fun intent(context: Context, purpose: String): Intent =
+            Intent(context, ProjectionRequestActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(EXTRA_PURPOSE, purpose)
+            }
+
         fun request(context: Context, purpose: String) {
             // Showing the system consent dialog briefly backgrounds the app;
             // don't let that trigger a re-lock of the PIN screen.
             LockGate.suppressNextReLock = true
-            val intent = Intent(context, ProjectionRequestActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(EXTRA_PURPOSE, purpose)
-            }
-            context.startActivity(intent)
+            context.startActivity(intent(context, purpose))
         }
     }
 }

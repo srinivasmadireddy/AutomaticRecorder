@@ -35,13 +35,14 @@ class CallAccessibilityService : AccessibilityService() {
             if (currentCallPackage != pkg) {
                 currentCallPackage = pkg
                 AppLog.i("Accessibility", "Call screen detected: ${source.displayName}")
-                coordinator.onCallStarted(source)
+                coordinator.onVoipIncoming(source)
             }
         } else if (currentCallPackage != null && pkg != currentCallPackage) {
-            // We navigated away from the call app's window.
+            // Navigating away from the call window is a FALSE end signal — the
+            // coordinator ignores it. Only PhoneState IDLE ends the call.
             val ended = CallSource.fromPackage(currentCallPackage)
             currentCallPackage = null
-            if (ended != null) coordinator.onCallEnded(ended)
+            if (ended != null) coordinator.onVoipSignalLost(ended)
         }
     }
 

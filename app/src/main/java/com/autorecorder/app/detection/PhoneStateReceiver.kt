@@ -27,9 +27,9 @@ class PhoneStateReceiver : BroadcastReceiver() {
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         AppLog.d("PhoneStateReceiver", "Phone state -> $state")
         when (state) {
-            TelephonyManager.EXTRA_STATE_OFFHOOK -> coordinator.onCallStarted(CallSource.PHONE)
-            TelephonyManager.EXTRA_STATE_IDLE -> coordinator.onCallEnded(CallSource.PHONE)
-            // RINGING is intentionally ignored; we start on OFFHOOK (answered/active).
+            TelephonyManager.EXTRA_STATE_RINGING -> coordinator.onPhoneRinging()
+            TelephonyManager.EXTRA_STATE_OFFHOOK -> coordinator.onPhoneOffhook()
+            TelephonyManager.EXTRA_STATE_IDLE -> coordinator.onPhoneIdle()
         }
     }
 }

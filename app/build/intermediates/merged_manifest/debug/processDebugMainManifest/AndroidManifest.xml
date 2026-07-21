@@ -17,6 +17,11 @@
          call arrives while the projection was revoked (like an incoming call).
     -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!--
+         Lets the app launch the re-arm consent from the background right after the
+         device is unlocked (auto re-arm on unlock). User-granted.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Foreground service: mediaProjection is the correct type for screen capture (API 29+). -->

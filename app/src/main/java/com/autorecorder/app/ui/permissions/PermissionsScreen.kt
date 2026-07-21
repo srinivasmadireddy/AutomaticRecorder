@@ -147,6 +147,16 @@ fun PermissionsScreen() {
                         }
                     }
                 }
+            ),
+            PermItem(
+                "Display over other apps",
+                "Lets the app auto-open the re-arm screen right after you unlock, so you only tap “Start now”. Without it, unlock re-arm may be blocked in the background.",
+                PermissionUtils.canDrawOverlays(context),
+                PermKind.SpecialAccess {
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
+                        data = android.net.Uri.parse("package:${context.packageName}")
+                    }
+                }
             )
         )
     }

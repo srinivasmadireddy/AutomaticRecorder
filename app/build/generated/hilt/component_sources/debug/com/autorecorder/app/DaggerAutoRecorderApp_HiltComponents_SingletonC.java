@@ -421,35 +421,35 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
+      static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
 
       static String com_autorecorder_app_ui_gallery_GalleryViewModel = "com.autorecorder.app.ui.gallery.GalleryViewModel";
+
+      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
+
+      static String com_autorecorder_app_ui_home_HomeViewModel = "com.autorecorder.app.ui.home.HomeViewModel";
 
       static String com_autorecorder_app_ui_lock_LockViewModel = "com.autorecorder.app.ui.lock.LockViewModel";
 
       static String com_autorecorder_app_ui_settings_SettingsViewModel = "com.autorecorder.app.ui.settings.SettingsViewModel";
 
-      static String com_autorecorder_app_ui_home_HomeViewModel = "com.autorecorder.app.ui.home.HomeViewModel";
+      @KeepFieldType
+      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
 
-      static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
+      @KeepFieldType
+      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
 
       @KeepFieldType
       MainViewModel com_autorecorder_app_ui_MainViewModel2;
 
       @KeepFieldType
-      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
+      HomeViewModel com_autorecorder_app_ui_home_HomeViewModel2;
 
       @KeepFieldType
       LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
 
       @KeepFieldType
       SettingsViewModel com_autorecorder_app_ui_settings_SettingsViewModel2;
-
-      @KeepFieldType
-      HomeViewModel com_autorecorder_app_ui_home_HomeViewModel2;
-
-      @KeepFieldType
-      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
     }
   }
 
@@ -507,35 +507,35 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
+      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
+
+      static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
+
+      static String com_autorecorder_app_ui_lock_LockViewModel = "com.autorecorder.app.ui.lock.LockViewModel";
+
+      static String com_autorecorder_app_ui_gallery_GalleryViewModel = "com.autorecorder.app.ui.gallery.GalleryViewModel";
+
       static String com_autorecorder_app_ui_home_HomeViewModel = "com.autorecorder.app.ui.home.HomeViewModel";
 
       static String com_autorecorder_app_ui_settings_SettingsViewModel = "com.autorecorder.app.ui.settings.SettingsViewModel";
 
-      static String com_autorecorder_app_ui_gallery_GalleryViewModel = "com.autorecorder.app.ui.gallery.GalleryViewModel";
+      @KeepFieldType
+      MainViewModel com_autorecorder_app_ui_MainViewModel2;
 
-      static String com_autorecorder_app_ui_lock_LockViewModel = "com.autorecorder.app.ui.lock.LockViewModel";
+      @KeepFieldType
+      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
 
-      static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
+      @KeepFieldType
+      LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
 
-      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
+      @KeepFieldType
+      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
 
       @KeepFieldType
       HomeViewModel com_autorecorder_app_ui_home_HomeViewModel2;
 
       @KeepFieldType
       SettingsViewModel com_autorecorder_app_ui_settings_SettingsViewModel2;
-
-      @KeepFieldType
-      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
-
-      @KeepFieldType
-      LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
-
-      @KeepFieldType
-      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
-
-      @KeepFieldType
-      MainViewModel com_autorecorder_app_ui_MainViewModel2;
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {
@@ -692,11 +692,11 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
     private Provider<SecurityRepository> securityRepositoryProvider;
 
+    private Provider<SettingsRepository> settingsRepositoryProvider;
+
     private Provider<AppDatabase> provideDatabaseProvider;
 
     private Provider<RecordingRepository> recordingRepositoryProvider;
-
-    private Provider<SettingsRepository> settingsRepositoryProvider;
 
     private Provider<CallDetectionCoordinator> callDetectionCoordinatorProvider;
 
@@ -717,10 +717,10 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
     @SuppressWarnings("unchecked")
     private void initialize(final ApplicationContextModule applicationContextModuleParam) {
       this.securityRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<SecurityRepository>(singletonCImpl, 0));
-      this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<AppDatabase>(singletonCImpl, 2));
-      this.recordingRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<RecordingRepository>(singletonCImpl, 1));
-      this.settingsRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<SettingsRepository>(singletonCImpl, 4));
-      this.callDetectionCoordinatorProvider = DoubleCheck.provider(new SwitchingProvider<CallDetectionCoordinator>(singletonCImpl, 3));
+      this.settingsRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<SettingsRepository>(singletonCImpl, 1));
+      this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<AppDatabase>(singletonCImpl, 3));
+      this.recordingRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<RecordingRepository>(singletonCImpl, 2));
+      this.callDetectionCoordinatorProvider = DoubleCheck.provider(new SwitchingProvider<CallDetectionCoordinator>(singletonCImpl, 4));
     }
 
     @Override
@@ -755,6 +755,7 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
     private AutoRecorderApp injectAutoRecorderApp2(AutoRecorderApp instance) {
       AutoRecorderApp_MembersInjector.injectSecurityRepository(instance, securityRepositoryProvider.get());
+      AutoRecorderApp_MembersInjector.injectSettingsRepository(instance, settingsRepositoryProvider.get());
       return instance;
     }
 
@@ -785,17 +786,17 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
           case 0: // com.autorecorder.app.security.SecurityRepository 
           return (T) new SecurityRepository(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 1: // com.autorecorder.app.repository.RecordingRepository 
+          case 1: // com.autorecorder.app.repository.SettingsRepository 
+          return (T) new SettingsRepository(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+
+          case 2: // com.autorecorder.app.repository.RecordingRepository 
           return (T) new RecordingRepository(singletonCImpl.recordingDao(), singletonCImpl.recentActivityDao());
 
-          case 2: // com.autorecorder.app.database.AppDatabase 
+          case 3: // com.autorecorder.app.database.AppDatabase 
           return (T) DatabaseModule_ProvideDatabaseFactory.provideDatabase(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 3: // com.autorecorder.app.detection.CallDetectionCoordinator 
+          case 4: // com.autorecorder.app.detection.CallDetectionCoordinator 
           return (T) new CallDetectionCoordinator(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.settingsRepositoryProvider.get(), singletonCImpl.recordingRepositoryProvider.get());
-
-          case 4: // com.autorecorder.app.repository.SettingsRepository 
-          return (T) new SettingsRepository(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           default: throw new AssertionError(id);
         }

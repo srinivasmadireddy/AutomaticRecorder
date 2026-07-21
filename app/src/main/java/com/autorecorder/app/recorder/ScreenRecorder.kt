@@ -10,14 +10,11 @@ import android.media.projection.MediaProjection
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import com.autorecorder.app.model.RecordingResolution
 import com.autorecorder.app.util.AppLog
 import java.io.File
-import android.app.KeyguardManager
-import android.os.PowerManager
 
 /**
  * Holds a screen-capture session that is "armed" once (after foreground consent)
@@ -73,31 +70,13 @@ class ScreenRecorder(
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
-
-            val powerManager =
-                context.getSystemService(Context.POWER_SERVICE) as PowerManager
-
-            val keyguardManager =
-                context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-
-            AppLog.e(
-                "Projection",
-                """
-            ===== CALLBACK =====
-            uptime=${SystemClock.uptimeMillis()}
-            elapsed=${SystemClock.elapsedRealtime()}
-            thread=${Thread.currentThread().name}
-            interactive=${powerManager.isInteractive}
-            keyguardLocked=${keyguardManager.isKeyguardLocked}
-            """.trimIndent()
-            )
-
+            AppLog.w("ScreenRecorder", "MEDIA_PROJECTION_ONSTOP ${System.currentTimeMillis()}")
             AppLog.w("ScreenRecorder", "MediaProjection stopped by system; releasing")
-
             runCatching { release() }
             onSessionLost?.invoke()
         }
     }
+
     /**
      * Arm the session: create the ONE virtual display, rendering into a small
      * ImageReader so the projection stays continuously active.
@@ -131,7 +110,37 @@ class ScreenRecorder(
             reader.surface, // continuous keep-alive target
             null, null
         )
+        current = this
         AppLog.i("ScreenRecorder", "Armed (${w}x$h), capture kept active. Waiting to record.")
+    }
+
+    // ---------------------------------------------------------------------------
+    // EXPERIMENT ONLY — surface detach/reattach on screen off/on.
+    // Tests whether detaching the VirtualDisplay surface before the screen finishes
+    // turning off prevents the system from revoking the MediaProjection token.
+    // Does NOT touch MediaRecorder, the projection lifecycle, or release().
+    // ---------------------------------------------------------------------------
+
+    /** Detach the display surface (idle keep-alive only; never mid-recording). */
+    fun detachSurfaceForExperiment() {
+        if (mediaRecorder != null) {
+            AppLog.w("ScreenRecorder", "SURFACE_DETACH_SKIPPED (recording in progress)")
+            return
+        }
+        val vd = virtualDisplay ?: return
+        runCatching { vd.setSurface(null) }
+            .onSuccess { AppLog.w("ScreenRecorder", "SURFACE_DETACHED_ON_SCREEN_OFF ${System.currentTimeMillis()}") }
+            .onFailure { AppLog.e("ScreenRecorder", "SURFACE_DETACH_FAILED", it) }
+    }
+
+    /** Reattach the keep-alive surface (idle keep-alive only; never mid-recording). */
+    fun reattachSurfaceForExperiment() {
+        if (mediaRecorder != null) return
+        val vd = virtualDisplay ?: return
+        val reader = keepAliveReader ?: return
+        runCatching { vd.setSurface(reader.surface) }
+            .onSuccess { AppLog.w("ScreenRecorder", "SURFACE_REATTACHED_ON_SCREEN_ON ${System.currentTimeMillis()}") }
+            .onFailure { AppLog.e("ScreenRecorder", "SURFACE_REATTACH_FAILED", it) }
     }
 
     /** Begin a recording by pointing the live display at the recorder's surface. */
@@ -159,10 +168,7 @@ class ScreenRecorder(
         // recorder. Frames flow immediately because the display is already live.
         vd.setSurface(recorder.surface)
         recorder.start()
-        AppLog.i(
-            "ScreenRecorder",
-            "VD=${virtualDisplay != null}, projection=${projection != null}"
-        )
+
         mediaRecorder = recorder
         outputFile = output
         startTime = System.currentTimeMillis()
@@ -202,7 +208,15 @@ class ScreenRecorder(
         runCatching { projection?.unregisterCallback(projectionCallback) }
         runCatching { projection?.stop() }
         projection = null
+        if (current === this) current = null
         AppLog.i("ScreenRecorder", "Session released")
+    }
+
+    companion object {
+        /** The currently-armed instance, for the screen-off/on surface experiment. */
+        @Volatile
+        var current: ScreenRecorder? = null
+            private set
     }
 
     fun currentFile(): File? = outputFile

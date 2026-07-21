@@ -43,6 +43,9 @@ object PermissionUtils {
         return nm.canUseFullScreenIntent()
     }
 
+    /** Whether the app can draw over other apps (needed to auto-launch re-arm on unlock). */
+    fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
+
     /** Whether the app is exempt from battery optimization (helps keep the session alive). */
     fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager

@@ -1,5 +1,6 @@
 package com.autorecorder.app;
 
+import com.autorecorder.app.repository.SettingsRepository;
 import com.autorecorder.app.security.SecurityRepository;
 import dagger.MembersInjector;
 import dagger.internal.DaggerGenerated;
@@ -25,23 +26,35 @@ import javax.inject.Provider;
 public final class AutoRecorderApp_MembersInjector implements MembersInjector<AutoRecorderApp> {
   private final Provider<SecurityRepository> securityRepositoryProvider;
 
-  public AutoRecorderApp_MembersInjector(Provider<SecurityRepository> securityRepositoryProvider) {
+  private final Provider<SettingsRepository> settingsRepositoryProvider;
+
+  public AutoRecorderApp_MembersInjector(Provider<SecurityRepository> securityRepositoryProvider,
+      Provider<SettingsRepository> settingsRepositoryProvider) {
     this.securityRepositoryProvider = securityRepositoryProvider;
+    this.settingsRepositoryProvider = settingsRepositoryProvider;
   }
 
   public static MembersInjector<AutoRecorderApp> create(
-      Provider<SecurityRepository> securityRepositoryProvider) {
-    return new AutoRecorderApp_MembersInjector(securityRepositoryProvider);
+      Provider<SecurityRepository> securityRepositoryProvider,
+      Provider<SettingsRepository> settingsRepositoryProvider) {
+    return new AutoRecorderApp_MembersInjector(securityRepositoryProvider, settingsRepositoryProvider);
   }
 
   @Override
   public void injectMembers(AutoRecorderApp instance) {
     injectSecurityRepository(instance, securityRepositoryProvider.get());
+    injectSettingsRepository(instance, settingsRepositoryProvider.get());
   }
 
   @InjectedFieldSignature("com.autorecorder.app.AutoRecorderApp.securityRepository")
   public static void injectSecurityRepository(AutoRecorderApp instance,
       SecurityRepository securityRepository) {
     instance.securityRepository = securityRepository;
+  }
+
+  @InjectedFieldSignature("com.autorecorder.app.AutoRecorderApp.settingsRepository")
+  public static void injectSettingsRepository(AutoRecorderApp instance,
+      SettingsRepository settingsRepository) {
+    instance.settingsRepository = settingsRepository;
   }
 }

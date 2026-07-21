@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
+import com.autorecorder.app.recorder.ScreenRecorder
 import com.autorecorder.app.util.AppLog
 
 /**
@@ -39,6 +40,14 @@ class ScreenStateReceiver : BroadcastReceiver() {
             else -> action
         }
         AppLog.w("ScreenState", "$now  $label  interactive=$interactive keyguardLocked=$locked")
+
+        // EXPERIMENT ONLY — detach the display surface the instant the screen goes
+        // off, and reattach when it comes back on. Tests whether the projection is
+        // revoked because of active frame production or regardless of the surface.
+        when (action) {
+            Intent.ACTION_SCREEN_OFF -> ScreenRecorder.current?.detachSurfaceForExperiment()
+            Intent.ACTION_SCREEN_ON -> ScreenRecorder.current?.reattachSurfaceForExperiment()
+        }
     }
 
     companion object {
