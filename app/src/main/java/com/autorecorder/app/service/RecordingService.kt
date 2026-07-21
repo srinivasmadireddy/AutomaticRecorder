@@ -9,6 +9,7 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -17,13 +18,17 @@ import com.autorecorder.app.R
 import com.autorecorder.app.database.RecordingEntity
 import com.autorecorder.app.model.CallSource
 import com.autorecorder.app.model.RecordingState
+import com.autorecorder.app.recorder.PendingRecording
 import com.autorecorder.app.recorder.ProjectionToken
 import com.autorecorder.app.recorder.ScreenRecorder
 import com.autorecorder.app.repository.RecordingRepository
 import com.autorecorder.app.repository.SettingsRepository
 import com.autorecorder.app.ui.MainActivity
+import com.autorecorder.app.detection.ScreenStateReceiver
 import com.autorecorder.app.util.AppLog
 import com.autorecorder.app.util.MediaUtils
+import com.autorecorder.app.util.PermissionUtils
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +58,10 @@ class RecordingService : LifecycleService() {
     private var recorder: ScreenRecorder? = null
     private var activeSource: CallSource = CallSource.MANUAL
     private var persistentArmed: Boolean = false
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    // DIAGNOSTIC ONLY — runtime receiver for screen on/off/user-present events.
+    private var screenStateReceiver: ScreenStateReceiver? = null
 
     val armed: Boolean get() = recorder?.isArmed == true
     private val recording: Boolean get() = recorder?.isRecording == true
@@ -60,14 +69,65 @@ class RecordingService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        registerScreenStateReceiver()
     }
 
     override fun onDestroy() {
+        unregisterScreenStateReceiver()
+        releaseWakeLock()
         runCatching { recorder?.release() }
         recorder = null
         instance = null
         armedState.value = false
         super.onDestroy()
+    }
+
+    /**
+     * After a (re-)arm, if a recording was pending (a call was detected while the
+     * projection was revoked), start it automatically — but only if the call is
+     * still active. Runs inside the arming coroutine.
+     */
+    private suspend fun checkPendingRecording() {
+        val pending = PendingRecording.request ?: return
+        PendingRecording.clear()
+        AppLog.i("Rearm", "PENDING_RECORDING_FOUND ${pending.source.displayName}")
+        repository.logActivity("PENDING_RECORDING_FOUND", "Pending ${pending.source.displayName}")
+        if (com.autorecorder.app.detection.ActiveCall.isActive) {
+            AppLog.i("Rearm", "CALL_STILL_ACTIVE")
+            AppLog.i("Rearm", "START_RECORDING_AFTER_REARM")
+            repository.logActivity("START_RECORDING_AFTER_REARM", "Recording ${pending.source.displayName} after re-arm")
+            handleRecord(pending.source, oneShot = false)
+        } else {
+            AppLog.i("Rearm", "CALL_ALREADY_ENDED")
+            repository.logActivity("CALL_ALREADY_ENDED", "Armed; call ended before consent finished")
+        }
+    }
+
+    /** DIAGNOSTIC ONLY — log the interactive/keyguard state with an epoch-ms stamp. */
+    private fun logState(event: String) {
+        val now = System.currentTimeMillis()
+        val interactive = runCatching {
+            (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+        }.getOrDefault(true)
+        val locked = runCatching {
+            (getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
+        }.getOrDefault(false)
+        AppLog.w("Diag", "$now  $event  interactive=$interactive keyguardLocked=$locked")
+    }
+
+    private fun registerScreenStateReceiver() {
+        if (screenStateReceiver != null) return
+        val receiver = ScreenStateReceiver()
+        screenStateReceiver = receiver
+        // System (protected) broadcasts; NOT_EXPORTED is correct and required on API 34+.
+        ContextCompat.registerReceiver(
+            this, receiver, ScreenStateReceiver.filter(), ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    private fun unregisterScreenStateReceiver() {
+        screenStateReceiver?.let { runCatching { unregisterReceiver(it) } }
+        screenStateReceiver = null
     }
 
     override fun onBind(intent: Intent): IBinder? {
@@ -107,12 +167,15 @@ class RecordingService : LifecycleService() {
                 val settings = settingsRepository.settings.first()
                 val projection = createProjection() ?: error("No projection (consent missing)")
                 val screenRecorder = ScreenRecorder(this@RecordingService)
+                screenRecorder.onSessionLost = { onSessionLostInternal() }
                 screenRecorder.arm(projection, settings.resolution)
                 recorder = screenRecorder
                 armedState.value = true
                 // Token is single-use; the live projection now carries the session.
                 ProjectionToken.clear()
+                logState("SESSION_ARMED")
                 repository.logActivity("ARMED", "Auto-record armed; waiting for calls")
+                checkPendingRecording()
             } catch (t: Throwable) {
                 AppLog.e("RecordingService", "Arm failed", t)
                 _state.value = RecordingState.Error(t.message ?: "Arm failed")
@@ -127,6 +190,7 @@ class RecordingService : LifecycleService() {
             return
         }
         startForegroundInternal(recording = true, source = source)
+        acquireWakeLock()
         activeSource = source
         lifecycleScope.launch {
             try {
@@ -136,6 +200,7 @@ class RecordingService : LifecycleService() {
                 if (recorder?.isArmed != true) {
                     val projection = createProjection() ?: error("No projection (consent missing)")
                     val sr = ScreenRecorder(this@RecordingService)
+                    sr.onSessionLost = { onSessionLostInternal() }
                     sr.arm(projection, settings.resolution)
                     recorder = sr
                     armedState.value = true
@@ -145,16 +210,20 @@ class RecordingService : LifecycleService() {
 
                 val outputDir = MediaUtils.recordingsDir(this@RecordingService)
                 val outputFile = File(outputDir, MediaUtils.newFileName(source))
+                // Only capture audio if the user enabled it AND granted the mic
+                // permission; otherwise MediaRecorder.setAudioSource(MIC) fails.
+                val recordAudio = settings.recordMicrophone && PermissionUtils.hasMicrophone(this@RecordingService)
                 recorder!!.startRecording(
                     output = outputFile,
                     bitrate = settings.bitrate,
-                    recordAudio = settings.recordMicrophone
+                    recordAudio = recordAudio
                 )
                 _state.value = RecordingState.Recording(
                     source = source,
                     startedAtMillis = System.currentTimeMillis(),
                     outputPath = outputFile.absolutePath
                 )
+                logState("RECORDING_STARTED")
                 repository.logActivity("RECORDING_STARTED", "Recording ${source.displayName}")
             } catch (t: Throwable) {
                 AppLog.e("RecordingService", "Start recording failed", t)
@@ -167,6 +236,7 @@ class RecordingService : LifecycleService() {
 
     private fun handleStop() {
         val active = recorder
+        logState("RECORDING_STOPPING")
         lifecycleScope.launch {
             try {
                 if (active != null && active.isRecording) {
@@ -189,6 +259,7 @@ class RecordingService : LifecycleService() {
             } catch (t: Throwable) {
                 AppLog.e("RecordingService", "Error while stopping", t)
             } finally {
+                releaseWakeLock()
                 _state.value = RecordingState.Idle
                 if (persistentArmed && recorder?.isArmed == true) {
                     // Stay armed for the next call; refresh the standby notification.
@@ -200,7 +271,53 @@ class RecordingService : LifecycleService() {
         }
     }
 
+    /**
+     * The system stopped our projection (e.g. the screen locked on an OEM that
+     * ends capture at lock). The ScreenRecorder already tore itself down; here we
+     * sync the service/UI state so Home stops showing "armed" and offers re-arm.
+     */
+    private fun onSessionLostInternal() {
+        // Diagnostic: state at the exact moment the system revoked the projection
+        // (this fires from MediaProjection.Callback.onStop → onSessionLost).
+        logState("PROJECTION_ONSTOP")
+        lifecycleScope.launch {
+            AppLog.w("RecordingService", "Capture session lost; clearing armed state")
+            recorder = null
+            persistentArmed = false
+            armedState.value = false
+            _state.value = RecordingState.Idle
+            releaseWakeLock()
+            runCatching {
+                repository.logActivity(
+                    "SESSION_LOST",
+                    "Screen capture was stopped by the system (e.g. the screen locked). Re-arm from the app."
+                )
+            }
+            stopForegroundCompat()
+            stopSelf()
+        }
+    }
+
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        // PARTIAL_WAKE_LOCK keeps the CPU/encoder running with the screen off so a
+        // recording started while the phone is locked isn't starved by Doze.
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AutoRecorder::recording").apply {
+            setReferenceCounted(false)
+            // Safety timeout so a stuck recording can never hold the CPU forever.
+            runCatching { acquire(2 * 60 * 60 * 1000L) }
+        }
+        AppLog.d("RecordingService", "Wake lock acquired")
+    }
+
+    private fun releaseWakeLock() {
+        runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
+        wakeLock = null
+    }
+
     private fun handleDisarm() {
+        releaseWakeLock()
         runCatching { recorder?.release() }
         recorder = null
         persistentArmed = false
@@ -224,7 +341,7 @@ class RecordingService : LifecycleService() {
             sizeBytes = file.length(),
             sourceName = source.displayName,
             resolutionLabel = settings.resolution.label,
-            hasAudio = settings.recordMicrophone
+            hasAudio = settings.recordMicrophone && PermissionUtils.hasMicrophone(this)
         )
         repository.add(entity)
         if (settings.deleteOldWhenFull) {
@@ -241,12 +358,14 @@ class RecordingService : LifecycleService() {
     private fun startForegroundInternal(recording: Boolean, source: CallSource = activeSource) {
         val notification = buildNotification(recording, source)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            )
+            // The MICROPHONE foreground-service type may ONLY be declared when
+            // RECORD_AUDIO is actually granted — otherwise Android 14+ throws a
+            // SecurityException and the service crashes. Add it conditionally.
+            var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            if (PermissionUtils.hasMicrophone(this)) {
+                type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            }
+            startForeground(NOTIFICATION_ID, notification, type)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
@@ -296,6 +415,7 @@ class RecordingService : LifecycleService() {
         const val ACTION_STOP = "com.autorecorder.app.action.STOP"
         const val ACTION_DISARM = "com.autorecorder.app.action.DISARM"
         private const val NOTIFICATION_ID = 1001
+        const val REARM_NOTIFICATION_ID = 1003
 
         @Volatile private var instance: RecordingService? = null
 
@@ -327,6 +447,33 @@ class RecordingService : LifecycleService() {
             } else {
                 AppLog.w("RecordingService", "recordNow ignored: session not armed")
             }
+        }
+
+        /**
+         * A call was detected while NOT armed (projection revoked). Post a
+         * full-screen-intent notification that launches [ProjectionRearmActivity]
+         * over the lock screen, where the user taps the system "Start now" button
+         * to re-grant capture. Full-screen intents are the Android-sanctioned way
+         * to surface call UI over the keyguard from the background.
+         */
+        fun launchRearm(context: Context, source: CallSource) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val fullScreen = PendingIntent.getActivity(
+                context, 3,
+                com.autorecorder.app.recorder.ProjectionRearmActivity.intent(context, source),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val notification = NotificationCompat.Builder(context, AutoRecorderApp.CHANNEL_CALL)
+                .setSmallIcon(R.drawable.ic_record)
+                .setContentTitle("Record incoming call?")
+                .setContentText("Tap to grant screen capture and record ${source.displayName}")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setFullScreenIntent(fullScreen, true)
+                .setAutoCancel(true)
+                .build()
+            manager.notify(REARM_NOTIFICATION_ID, notification)
+            AppLog.i("Rearm", "PROJECTION_DIALOG_SHOWN (full-screen intent posted for ${source.displayName})")
         }
 
         /** Stop the current recording (call ended). Background-safe. */

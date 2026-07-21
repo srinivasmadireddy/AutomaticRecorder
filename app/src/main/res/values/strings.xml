@@ -6,6 +6,8 @@
     <string name="channel_service_desc">Keeps the recorder running in the background.</string>
     <string name="channel_recording_name">Recording</string>
     <string name="channel_recording_desc">Shown while a recording is in progress.</string>
+    <string name="channel_call_name">Call wake</string>
+    <string name="channel_call_desc">Wakes the screen to start recording when a call is detected while locked.</string>
 
     <string name="notif_service_title">Automatic Recorder is running</string>
     <string name="notif_service_text">Waiting for a call to record.</string>

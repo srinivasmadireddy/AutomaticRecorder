@@ -1,5 +1,6 @@
 package com.autorecorder.app.util
 
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -30,6 +31,16 @@ object PermissionUtils {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
+    }
+
+    /**
+     * Whether the app may launch full-screen intents (needed to wake the screen
+     * and record while locked). Restricted on Android 14+; always allowed below.
+     */
+    fun canUseFullScreenIntent(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return nm.canUseFullScreenIntent()
     }
 
     /** Whether the app is exempt from battery optimization (helps keep the session alive). */

@@ -6,6 +6,8 @@
     <string name="action_disarm">Turn off</string>
     <string name="action_stop">Stop</string>
     <string name="app_name">Auto Recorder</string>
+    <string name="channel_call_desc">Wakes the screen to start recording when a call is detected while locked.</string>
+    <string name="channel_call_name">Call wake</string>
     <string name="channel_recording_desc">Shown while a recording is in progress.</string>
     <string name="channel_recording_name">Recording</string>
     <string name="channel_service_desc">Keeps the recorder running in the background.</string>

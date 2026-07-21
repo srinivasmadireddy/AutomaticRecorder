@@ -131,6 +131,22 @@ fun PermissionsScreen() {
                         data = android.net.Uri.parse("package:${context.packageName}")
                     }
                 }
+            ),
+            PermItem(
+                "Full-screen alerts (record while locked)",
+                "Required so the app can show the one-tap re-arm screen over the lock screen when a call arrives while locked. Android keeps this off by default.",
+                PermissionUtils.canUseFullScreenIntent(context),
+                PermKind.SpecialAccess {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                            data = android.net.Uri.parse("package:${context.packageName}")
+                        }
+                    } else {
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", context.packageName, null)
+                        }
+                    }
+                }
             )
         )
     }

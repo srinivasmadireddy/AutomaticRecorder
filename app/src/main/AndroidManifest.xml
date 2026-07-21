@@ -4,6 +4,11 @@
 
     <!-- Core recording permissions -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Keeps the CPU/encoder alive while recording with the screen off (Doze). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lets the app surface the re-arm consent UI over the lock screen when a
+         call arrives while the projection was revoked (like an incoming call). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Foreground service: mediaProjection is the correct type for screen capture (API 29+). -->
@@ -55,6 +60,18 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.Transparent" />
+
+        <!-- Over-lock-screen re-arm: shows the system capture-consent dialog when a
+             call arrives while the projection was revoked. singleTask so duplicate
+             detections can't stack multiple instances. -->
+        <activity
+            android:name=".recorder.ProjectionRearmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.AutoRecorder" />
 
         <!-- Foreground service that owns the MediaProjection + MediaRecorder lifecycle. -->
         <service

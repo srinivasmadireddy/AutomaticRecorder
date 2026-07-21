@@ -1,37 +1,47 @@
 package com.autorecorder.app.recorder
 
 import android.content.Context
+import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.ImageReader
 import android.media.MediaRecorder
 import android.media.projection.MediaProjection
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import com.autorecorder.app.model.RecordingResolution
 import com.autorecorder.app.util.AppLog
 import java.io.File
+import android.app.KeyguardManager
+import android.os.PowerManager
 
 /**
- * Holds a screen-capture session that is "armed" once (after the user grants
- * MediaProjection consent in the foreground) and can then record many times
- * without re-prompting.
+ * Holds a screen-capture session that is "armed" once (after foreground consent)
+ * and can record many times without re-prompting.
  *
- * Design (important — this is what makes recordings valid AND compliant):
- *  - The MediaProjection is created once and kept alive while armed, so calls
- *    detected in the background record without a new consent dialog.
- *  - The VirtualDisplay is also created only ONCE — bound to the first
- *    recording's real input surface so mirroring starts immediately (creating
- *    it with a null surface delivered no frames on some devices). Android 14
- *    throws a SecurityException if createVirtualDisplay is called more than once
- *    on the same projection, so subsequent recordings REUSE that display and
- *    just retarget its output surface via setSurface().
- *  - stop() is called with the surface still attached, THEN the surface is
- *    detached from the still-alive display. Detaching before stop corrupts the
- *    file; releasing the display would break the next recording.
+ * KEY DESIGN — keep the projection continuously ACTIVE:
+ *  - When armed, the single VirtualDisplay renders into a small throwaway
+ *    ImageReader (frames are drained and discarded). This keeps the
+ *    MediaProjection continuously "in use", so the system does NOT reclaim it
+ *    while the device sits locked/idle (which was killing the session ~30s after
+ *    each recording and breaking subsequent locked calls).
+ *  - A recording is just a surface swap: point the live VirtualDisplay at the
+ *    MediaRecorder's input surface, record, then point it back at the ImageReader.
+ *    Because the display is already actively mirroring, frames flow immediately,
+ *    and we never call createVirtualDisplay more than once (Android 14 forbids a
+ *    second call on the same projection).
  *
- * Platform honesty (unchanged): records the on-screen video plus the local mic.
- * It cannot capture another VoIP app's far-end audio stream on Android 10+.
+ * Trade-off: capture runs continuously while armed (the recording indicator
+ * stays on, as it must), which uses some battery. That is the cost of surviving
+ * the lock screen.
+ *
+ * Platform honesty (unchanged): records on-screen video + local mic; cannot
+ * capture another app's far-end audio on Android 10+, and the secure lock screen
+ * itself is captured as black until the call UI is shown.
  */
 class ScreenRecorder(
     private val context: Context
@@ -39,31 +49,62 @@ class ScreenRecorder(
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var mediaRecorder: MediaRecorder? = null
+    private var keepAliveReader: ImageReader? = null
+    private var readerThread: HandlerThread? = null
     private var outputFile: File? = null
     private var startTime: Long = 0L
     private var encodeWidth: Int = 1280
     private var encodeHeight: Int = 720
     private var densityDpi: Int = 320
 
-    /** True if the last stopRecording() finalized a valid file. */
     var lastStopSucceeded: Boolean = false
         private set
+
+    /**
+     * Invoked when the SYSTEM stops the projection out from under us (e.g. the
+     * screen locks on OEMs that end capture at lock). Lets the owner update its
+     * armed state so the UI doesn't keep showing "armed" for a dead session.
+     * Not called for our own [release] during a normal disarm.
+     */
+    var onSessionLost: (() -> Unit)? = null
 
     val isArmed: Boolean get() = projection != null
     val isRecording: Boolean get() = mediaRecorder != null
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
+
+            val powerManager =
+                context.getSystemService(Context.POWER_SERVICE) as PowerManager
+
+            val keyguardManager =
+                context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+
+            AppLog.e(
+                "Projection",
+                """
+            ===== CALLBACK =====
+            uptime=${SystemClock.uptimeMillis()}
+            elapsed=${SystemClock.elapsedRealtime()}
+            thread=${Thread.currentThread().name}
+            interactive=${powerManager.isInteractive}
+            keyguardLocked=${keyguardManager.isKeyguardLocked}
+            """.trimIndent()
+            )
+
             AppLog.w("ScreenRecorder", "MediaProjection stopped by system; releasing")
+
             runCatching { release() }
+            onSessionLost?.invoke()
         }
     }
-
-    /** Arm the session: hold the projection and compute the encode size. */
+    /**
+     * Arm the session: create the ONE virtual display, rendering into a small
+     * ImageReader so the projection stays continuously active.
+     */
     fun arm(projection: MediaProjection, resolution: RecordingResolution) {
         check(this.projection == null) { "Already armed" }
         this.projection = projection
-        // Android 14+ requires a registered callback before createVirtualDisplay.
         projection.registerCallback(projectionCallback, null)
 
         val metrics = screenMetrics()
@@ -71,12 +112,31 @@ class ScreenRecorder(
         encodeWidth = w
         encodeHeight = h
         densityDpi = metrics.densityDpi
-        AppLog.i("ScreenRecorder", "Armed (${w}x$h). Waiting to record.")
+
+        // Background thread drains the keep-alive frames so the producer never stalls.
+        val thread = HandlerThread("keepalive-capture").apply { start() }
+        readerThread = thread
+        val handler = Handler(thread.looper)
+        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2).apply {
+            setOnImageAvailableListener({ r ->
+                runCatching { r.acquireLatestImage()?.close() }
+            }, handler)
+        }
+        keepAliveReader = reader
+
+        virtualDisplay = projection.createVirtualDisplay(
+            "AutoRecorderCapture",
+            w, h, densityDpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            reader.surface, // continuous keep-alive target
+            null, null
+        )
+        AppLog.i("ScreenRecorder", "Armed (${w}x$h), capture kept active. Waiting to record.")
     }
 
-    /** Begin a recording using the armed projection with a fresh virtual display. */
+    /** Begin a recording by pointing the live display at the recorder's surface. */
     fun startRecording(output: File, bitrate: Int, recordAudio: Boolean) {
-        val proj = projection ?: error("Not armed")
+        val vd = virtualDisplay ?: error("Not armed")
         check(mediaRecorder == null) { "Already recording" }
 
         val recorder = createRecorder()
@@ -95,25 +155,14 @@ class ScreenRecorder(
         }
         recorder.prepare()
 
-        val existing = virtualDisplay
-        if (existing == null) {
-            // FIRST recording of this armed session: create the ONE virtual
-            // display, bound to a real surface so mirroring starts immediately.
-            virtualDisplay = proj.createVirtualDisplay(
-                "AutoRecorderCapture",
-                encodeWidth, encodeHeight, densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                recorder.surface,
-                null, null
-            )
-        } else {
-            // SUBSEQUENT recordings: Android 14 forbids a second
-            // createVirtualDisplay on the same projection, so we reuse the live
-            // display and just retarget its output to this recording's surface.
-            existing.setSurface(recorder.surface)
-        }
-
+        // Redirect the already-active display from the keep-alive reader to the
+        // recorder. Frames flow immediately because the display is already live.
+        vd.setSurface(recorder.surface)
         recorder.start()
+        AppLog.i(
+            "ScreenRecorder",
+            "VD=${virtualDisplay != null}, projection=${projection != null}"
+        )
         mediaRecorder = recorder
         outputFile = output
         startTime = System.currentTimeMillis()
@@ -121,37 +170,35 @@ class ScreenRecorder(
         AppLog.i("ScreenRecorder", "Recording -> ${output.name}")
     }
 
-    /**
-     * Stop the current recording but stay armed. Returns elapsed ms. Sets
-     * [lastStopSucceeded] so the caller can discard a corrupt file.
-     */
+    /** Stop recording, swap back to keep-alive, and stay armed. Returns elapsed ms. */
     fun stopRecording(): Long {
         val recorder = mediaRecorder ?: return 0L
         val elapsed = System.currentTimeMillis() - startTime
 
-        // Stop FIRST, while the surface is still attached, so the muxer can
-        // finalize the file. Then detach the surface from the (still-alive)
-        // virtual display so it stops feeding frames until the next recording.
-        // The virtual display and projection are intentionally KEPT so the
-        // session stays armed — Android 14 forbids creating a second display.
         lastStopSucceeded = runCatching { recorder.stop() }
             .onFailure { AppLog.e("ScreenRecorder", "recorder.stop() failed (file will be discarded)", it) }
             .isSuccess
-        runCatching { virtualDisplay?.setSurface(null) }
+        // Point the display back at the keep-alive reader so the projection stays
+        // active for the next call, THEN release the recorder.
+        runCatching { virtualDisplay?.setSurface(keepAliveReader?.surface) }
         runCatching { recorder.reset() }
         runCatching { recorder.release() }
         mediaRecorder = null
 
-        AppLog.i("ScreenRecorder", "Recording stopped (${elapsed}ms, ok=$lastStopSucceeded); still armed")
+        AppLog.i("ScreenRecorder", "Recording stopped (${elapsed}ms, ok=$lastStopSucceeded); still armed & active")
         return elapsed
     }
 
-    /** Fully tear down: stop any recording, release the display and projection. */
+    /** Fully tear down everything. */
     fun release() {
         runCatching { mediaRecorder?.let { it.stop(); it.reset(); it.release() } }
         mediaRecorder = null
         runCatching { virtualDisplay?.release() }
         virtualDisplay = null
+        runCatching { keepAliveReader?.close() }
+        keepAliveReader = null
+        runCatching { readerThread?.quitSafely() }
+        readerThread = null
         runCatching { projection?.unregisterCallback(projectionCallback) }
         runCatching { projection?.stop() }
         projection = null

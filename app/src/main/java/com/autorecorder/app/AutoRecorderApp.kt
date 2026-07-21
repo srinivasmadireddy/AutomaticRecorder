@@ -75,12 +75,25 @@ class AutoRecorderApp : Application() {
             setShowBadge(true)
         }
 
+        // High-importance channel required for full-screen intents to launch the
+        // over-lock-screen wake activity when a call is detected while locked.
+        val callChannel = NotificationChannel(
+            CHANNEL_CALL,
+            getString(R.string.channel_call_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = getString(R.string.channel_call_desc)
+            setShowBadge(false)
+        }
+
         manager.createNotificationChannel(serviceChannel)
         manager.createNotificationChannel(recordingChannel)
+        manager.createNotificationChannel(callChannel)
     }
 
     companion object {
         const val CHANNEL_SERVICE = "auto_recorder_service"
         const val CHANNEL_RECORDING = "auto_recorder_recording"
+        const val CHANNEL_CALL = "auto_recorder_call_wake"
     }
 }

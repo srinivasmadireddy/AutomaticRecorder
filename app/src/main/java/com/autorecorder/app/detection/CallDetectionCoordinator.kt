@@ -2,6 +2,7 @@ package com.autorecorder.app.detection
 
 import android.content.Context
 import com.autorecorder.app.model.CallSource
+import com.autorecorder.app.recorder.PendingRecording
 import com.autorecorder.app.repository.RecordingRepository
 import com.autorecorder.app.repository.SettingsRepository
 import com.autorecorder.app.service.RecordingService
@@ -44,32 +45,41 @@ class CallDetectionCoordinator @Inject constructor(
                 AppLog.d("Detection", "Source ${source.displayName} not enabled for auto-record")
                 return@launch
             }
+            // Dedupe: one active call at a time. This single guard also prevents
+            // duplicate incoming notifications from launching multiple re-arm
+            // activities, because activeCallSource is set the first time through.
             if (activeCallSource != null) {
                 AppLog.d("Detection", "Already handling a call; ignoring duplicate")
                 return@launch
             }
 
-            if (!RecordingService.isArmed) {
-                // Auto-record is on but the capture session isn't armed (e.g. the
-                // service was killed by battery optimization, or consent was never
-                // granted). We cannot pop the consent dialog from the background.
-                AppLog.w("Detection", "Auto-record on but session NOT armed; cannot start silently")
-                recordingRepository.logActivity(
-                    "NOT_ARMED",
-                    "Detected ${source.displayName} call but capture session was not armed. Re-open the app / re-enable auto-record."
-                )
+            activeCallSource = source
+            ActiveCall.source = source
+            val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+            val locked = keyguard.isKeyguardLocked
+
+            if (RecordingService.isArmed) {
+                recordingRepository.logActivity("CALL_DETECTED", "Detected ${source.displayName} call (locked=$locked, armed)")
+                RecordingService.recordNow(context, source)
                 return@launch
             }
 
-            activeCallSource = source
-            recordingRepository.logActivity("CALL_DETECTED", "Detected ${source.displayName} call")
-            RecordingService.recordNow(context, source)
+            // Not armed — the projection was revoked (e.g. after the device was
+            // locked). Instead of giving up, remember the request and launch the
+            // over-lock-screen re-arm flow so the user's only action is tapping
+            // Android's own "Start now" button.
+            AppLog.w("Detection", "CALL_DETECTED_NOT_ARMED (${source.displayName}, locked=$locked)")
+            recordingRepository.logActivity("CALL_DETECTED_NOT_ARMED", "Detected ${source.displayName} while not armed; launching re-arm")
+            PendingRecording.set(source, System.currentTimeMillis())
+            AppLog.i("Detection", "LAUNCHING_REARM_ACTIVITY")
+            RecordingService.launchRearm(context, source)
         }
     }
 
     fun onCallEnded(source: CallSource) {
         scope.launch {
             if (activeCallSource == null) return@launch
+            ActiveCall.source = null
             AppLog.i("Detection", "Call ended (${source.displayName}); stopping recording")
             recordingRepository.logActivity("CALL_ENDED", "${source.displayName} call ended")
             RecordingService.stopRecording(context)

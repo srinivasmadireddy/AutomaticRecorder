@@ -4,7 +4,7 @@
             "outputFile": "com.autorecorder.app-mergeDebugResources-69:/values-v21/values-v21.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\dfbb13a8da75b6cbcead7ad101ee4a46\\transformed\\media3-ui-1.4.1\\res\\values-v21\\values-v21.xml",
+                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\ba5de70be2d515d5bc48b4db76c043ba\\transformed\\media3-ui-1.4.1\\res\\values-v21\\values-v21.xml",
                     "from": {
                         "startLines": "2,3",
                         "startColumns": "4,4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\ca5cc4dd0fff1b2d3eb31ab858c13ae3\\transformed\\core-1.13.1\\res\\values-v21\\values-v21.xml",
+                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\cc8f75d27777a279def41a708a2e6851\\transformed\\core-1.13.1\\res\\values-v21\\values-v21.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,13",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4",
@@ -42,7 +42,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\0540f6aa75d323566b86a406dd6a189f\\transformed\\media-1.7.0\\res\\values-v21\\values-v21.xml",
+                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\d1d498241d9a5f53c99335c3208dccdf\\transformed\\media-1.7.0\\res\\values-v21\\values-v21.xml",
                     "from": {
                         "startLines": "2,5,8,11",
                         "startColumns": "4,4,4,4",

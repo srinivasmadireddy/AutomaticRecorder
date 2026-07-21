@@ -10,6 +10,7 @@ import com.autorecorder.app.ui.MainActivity_GeneratedInjector;
 import com.autorecorder.app.ui.MainViewModel_HiltModules;
 import com.autorecorder.app.ui.gallery.GalleryViewModel_HiltModules;
 import com.autorecorder.app.ui.home.HomeViewModel_HiltModules;
+import com.autorecorder.app.ui.lock.LockViewModel_HiltModules;
 import com.autorecorder.app.ui.player.PlayerViewModel_HiltModules;
 import com.autorecorder.app.ui.settings.SettingsViewModel_HiltModules;
 import dagger.Binds;
@@ -174,6 +175,7 @@ public final class AutoRecorderApp_HiltComponents {
           HiltWrapper_ActivityRetainedComponentManager_LifecycleModule.class,
           HiltWrapper_SavedStateHandleModule.class,
           HomeViewModel_HiltModules.KeyModule.class,
+          LockViewModel_HiltModules.KeyModule.class,
           MainViewModel_HiltModules.KeyModule.class,
           PlayerViewModel_HiltModules.KeyModule.class,
           SettingsViewModel_HiltModules.KeyModule.class
@@ -215,6 +217,7 @@ public final class AutoRecorderApp_HiltComponents {
           GalleryViewModel_HiltModules.BindsModule.class,
           HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
           HomeViewModel_HiltModules.BindsModule.class,
+          LockViewModel_HiltModules.BindsModule.class,
           MainViewModel_HiltModules.BindsModule.class,
           PlayerViewModel_HiltModules.BindsModule.class,
           SettingsViewModel_HiltModules.BindsModule.class
