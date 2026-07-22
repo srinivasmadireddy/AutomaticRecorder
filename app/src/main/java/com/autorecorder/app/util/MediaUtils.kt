@@ -35,6 +35,13 @@ object MediaUtils {
         return "rec_${tag}_$stamp.mp4"
     }
 
+    /** File name for a mic-only fallback recording (.m4a / AAC in an MP4 container). */
+    fun newAudioFileName(source: CallSource): String {
+        val stamp = FILE_STAMP.format(Date())
+        val tag = source.name.lowercase(Locale.US)
+        return "aud_${tag}_$stamp.m4a"
+    }
+
     /** Extract a single frame as a JPEG thumbnail. Returns null on failure. */
     fun generateThumbnail(context: Context, videoFile: File): File? {
         val retriever = MediaMetadataRetriever()

@@ -3,6 +3,7 @@ package com.autorecorder.app.di
 import android.content.Context
 import androidx.room.Room
 import com.autorecorder.app.database.AppDatabase
+import com.autorecorder.app.database.MIGRATION_1_2
 import com.autorecorder.app.database.RecentActivityDao
 import com.autorecorder.app.database.RecordingDao
 import dagger.Module
@@ -20,7 +21,8 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            .fallbackToDestructiveMigration()
+            // Preserve existing recordings across the v1 -> v2 schema change.
+            .addMigrations(MIGRATION_1_2)
             .build()
 
     @Provides

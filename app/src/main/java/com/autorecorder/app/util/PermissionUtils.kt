@@ -27,6 +27,14 @@ object PermissionUtils {
         ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_PHONE_STATE) ==
             PackageManager.PERMISSION_GRANTED
 
+    fun hasCallLog(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALL_LOG) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun hasContacts(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+
     fun hasNotificationPermission(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==

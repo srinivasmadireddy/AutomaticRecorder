@@ -18,6 +18,9 @@ import com.autorecorder.app.R
 import com.autorecorder.app.database.RecordingEntity
 import com.autorecorder.app.model.CallSource
 import com.autorecorder.app.model.RecordingState
+import com.autorecorder.app.model.RecordingType
+import com.autorecorder.app.detection.ActiveCall
+import com.autorecorder.app.recorder.AudioRecorder
 import com.autorecorder.app.recorder.PendingRecording
 import com.autorecorder.app.recorder.ProjectionToken
 import com.autorecorder.app.recorder.ScreenRecorder
@@ -56,6 +59,8 @@ class RecordingService : LifecycleService() {
     @Inject lateinit var settingsRepository: SettingsRepository
 
     private var recorder: ScreenRecorder? = null
+    /** Mic-only fallback recorder, used when screen capture is unavailable. */
+    private var audioRecorder: AudioRecorder? = null
     private var activeSource: CallSource = CallSource.MANUAL
     private var persistentArmed: Boolean = false
     private var wakeLock: PowerManager.WakeLock? = null
@@ -65,6 +70,7 @@ class RecordingService : LifecycleService() {
 
     val armed: Boolean get() = recorder?.isArmed == true
     private val recording: Boolean get() = recorder?.isRecording == true
+    private val audioRecording: Boolean get() = audioRecorder?.isRecording == true
 
     override fun onCreate() {
         super.onCreate()
@@ -76,7 +82,9 @@ class RecordingService : LifecycleService() {
         unregisterScreenStateReceiver()
         releaseWakeLock()
         runCatching { recorder?.release() }
+        runCatching { audioRecorder?.release() }
         recorder = null
+        audioRecorder = null
         instance = null
         armedState.value = false
         super.onDestroy()
@@ -140,6 +148,12 @@ class RecordingService : LifecycleService() {
         when (intent?.action) {
             ACTION_ARM -> handleArm()
             ACTION_RECORD_ONESHOT -> handleRecord(CallSource.MANUAL, oneShot = true)
+            ACTION_AUDIO_FALLBACK -> {
+                val source = intent.getStringExtra(EXTRA_SOURCE)
+                    ?.let { runCatching { CallSource.valueOf(it) }.getOrNull() }
+                    ?: CallSource.MANUAL
+                startAudioFallback(source, reason = "external request")
+            }
             ACTION_STOP -> handleStop()
             ACTION_DISARM -> handleDisarm()
             else -> AppLog.w("RecordingService", "Unknown action: ${intent?.action}")
@@ -226,34 +240,112 @@ class RecordingService : LifecycleService() {
                 logState("RECORDING_STARTED")
                 repository.logActivity("RECORDING_STARTED", "Recording ${source.displayName}")
             } catch (t: Throwable) {
-                AppLog.e("RecordingService", "Start recording failed", t)
-                _state.value = RecordingState.Error(t.message ?: "Start failed")
-                repository.logActivity("RECORDING_ERROR", t.message ?: "Start failed")
-                handleStop()
+                // Video capture couldn't start (no projection, vendor block, etc.).
+                // Don't lose the call — fall back to a mic-only audio recording.
+                AppLog.e("RecordingService", "Video start failed; trying audio fallback", t)
+                repository.logActivity("VIDEO_FALLBACK", "Video failed (${t.message}); recording audio instead")
+                if (!startAudioFallback(source, reason = "video start failed")) {
+                    _state.value = RecordingState.Error(t.message ?: "Start failed")
+                    handleStop()
+                }
             }
         }
     }
 
+    /**
+     * Start a mic-only recording as the automatic fallback when screen capture is
+     * unavailable. Foreground type is MICROPHONE only (no active projection), so
+     * it requires RECORD_AUDIO. Returns true if recording actually started.
+     */
+    private fun startAudioFallback(source: CallSource, reason: String): Boolean {
+        if (audioRecording) {
+            AppLog.d("RecordingService", "Audio fallback ignored; already recording audio")
+            return true
+        }
+        if (!PermissionUtils.hasMicrophone(this)) {
+            AppLog.w("RecordingService", "Audio fallback impossible; RECORD_AUDIO not granted")
+            return false
+        }
+        activeSource = source
+        // Enter the foreground with the mic FGS type. If the OS blocks it (a
+        // background start on Android 14+), degrade gracefully instead of crashing.
+        if (!startForegroundAudio(source)) {
+            AppLog.w("RecordingService", "Audio fallback blocked by OS (cannot start mic service from background)")
+            lifecycleScope.launch {
+                repository.logActivity(
+                    "AUDIO_FALLBACK_BLOCKED",
+                    "Android blocked background microphone recording for this call. Keep the app open during the call to record audio."
+                )
+            }
+            stopIfIdle()
+            return false
+        }
+        acquireWakeLock()
+        val ar = AudioRecorder(this)
+        val outputFile = File(MediaUtils.recordingsDir(this), MediaUtils.newAudioFileName(source))
+        val started = try {
+            ar.start(outputFile)
+        } catch (t: Throwable) {
+            AppLog.e("RecordingService", "AudioRecorder.start threw: ${t.message}")
+            false
+        }
+        if (!started) {
+            AppLog.e("RecordingService", "Audio fallback failed to start")
+            releaseWakeLock()
+            stopIfIdle()
+            return false
+        }
+        audioRecorder = ar
+        _state.value = RecordingState.Recording(
+            source = source,
+            startedAtMillis = System.currentTimeMillis(),
+            outputPath = outputFile.absolutePath
+        )
+        logState("AUDIO_FALLBACK_STARTED")
+        lifecycleScope.launch {
+            repository.logActivity("AUDIO_FALLBACK_STARTED", "Recording ${source.displayName} audio ($reason)")
+        }
+        return true
+    }
+
     private fun handleStop() {
-        val active = recorder
+        val activeVideo = recorder
+        val activeAudio = audioRecorder
         logState("RECORDING_STOPPING")
         lifecycleScope.launch {
             try {
-                if (active != null && active.isRecording) {
-                    val durationMillis = active.stopRecording()
-                    val file = active.currentFile()
-                    when {
-                        !active.lastStopSucceeded -> {
-                            // Encoder failed to finalize — the file is corrupt. Discard it
-                            // instead of adding an unplayable entry to the gallery.
-                            AppLog.w("RecordingService", "Discarding corrupt recording (stop failed)")
-                            file?.let { runCatching { it.delete() } }
-                            repository.logActivity("RECORDING_ERROR", "Recording discarded: encoder stop failed")
+                when {
+                    // A screen recording is in progress → stop & finalize it as VIDEO.
+                    activeVideo != null && activeVideo.isRecording -> {
+                        val durationMillis = activeVideo.stopRecording()
+                        val file = activeVideo.currentFile()
+                        when {
+                            !activeVideo.lastStopSucceeded -> {
+                                AppLog.w("RecordingService", "Discarding corrupt recording (stop failed)")
+                                file?.let { runCatching { it.delete() } }
+                                repository.logActivity("RECORDING_ERROR", "Recording discarded: encoder stop failed")
+                            }
+                            file != null && file.exists() && file.length() > 0 ->
+                                finalizeRecording(file, durationMillis, activeSource, RecordingType.VIDEO)
+                            else ->
+                                AppLog.w("RecordingService", "Output missing/empty; nothing saved")
                         }
-                        file != null && file.exists() && file.length() > 0 ->
-                            finalizeRecording(file, durationMillis, activeSource)
-                        else ->
-                            AppLog.w("RecordingService", "Output missing/empty; nothing saved")
+                    }
+                    // A mic-only fallback is in progress → stop & finalize it as AUDIO.
+                    activeAudio != null && activeAudio.isRecording -> {
+                        val durationMillis = activeAudio.stop()
+                        val file = activeAudio.currentFile()
+                        when {
+                            !activeAudio.lastStopSucceeded ->
+                                AppLog.w("RecordingService", "Discarding audio (stop failed)").also {
+                                    file?.let { f -> runCatching { f.delete() } }
+                                }
+                            file != null && file.exists() && file.length() > 0 ->
+                                finalizeRecording(file, durationMillis, activeSource, RecordingType.AUDIO)
+                            else ->
+                                AppLog.w("RecordingService", "Audio output missing/empty; nothing saved")
+                        }
+                        audioRecorder = null
                     }
                 }
             } catch (t: Throwable) {
@@ -280,11 +372,23 @@ class RecordingService : LifecycleService() {
         // Diagnostic: state at the exact moment the system revoked the projection
         // (this fires from MediaProjection.Callback.onStop → onSessionLost).
         logState("PROJECTION_ONSTOP")
+        val wasRecording = recording
         lifecycleScope.launch {
-            AppLog.w("RecordingService", "Capture session lost; clearing armed state")
+            AppLog.w("RecordingService", "Capture session lost (wasRecording=$wasRecording)")
             recorder = null
-            persistentArmed = false
             armedState.value = false
+
+            // If a call is still live and we were mid-recording, don't lose it —
+            // switch to a mic-only audio recording for the rest of the call.
+            if (wasRecording && ActiveCall.isActive && startAudioFallback(activeSource, reason = "projection lost mid-call")) {
+                AppLog.i("RecordingService", "Switched to audio fallback after projection loss")
+                runCatching {
+                    repository.logActivity("SESSION_LOST", "Screen capture stopped by the system mid-call; continuing as audio.")
+                }
+                return@launch
+            }
+
+            persistentArmed = false
             _state.value = RecordingState.Idle
             releaseWakeLock()
             runCatching {
@@ -319,7 +423,9 @@ class RecordingService : LifecycleService() {
     private fun handleDisarm() {
         releaseWakeLock()
         runCatching { recorder?.release() }
+        runCatching { audioRecorder?.release() }
         recorder = null
+        audioRecorder = null
         persistentArmed = false
         armedState.value = false
         _state.value = RecordingState.Idle
@@ -329,9 +435,23 @@ class RecordingService : LifecycleService() {
         lifecycleScope.launch { repository.logActivity("DISARMED", "Recording session ended") }
     }
 
-    private suspend fun finalizeRecording(file: File, durationMillis: Long, source: CallSource) {
+    private suspend fun finalizeRecording(
+        file: File,
+        durationMillis: Long,
+        source: CallSource,
+        type: RecordingType
+    ) {
         val settings = settingsRepository.settings.first()
-        val thumbnail = MediaUtils.generateThumbnail(this, file)
+        val isVideo = type == RecordingType.VIDEO
+        // Only videos have a frame to thumbnail.
+        val thumbnail = if (isVideo) MediaUtils.generateThumbnail(this, file) else null
+
+        // Contact metadata resolved by the detection layer for this call (if any).
+        val callerName = ActiveCall.callerName
+        val phoneNumber = ActiveCall.phoneNumber
+        val displayName = callerName ?: phoneNumber ?: source.displayName
+        val micGranted = PermissionUtils.hasMicrophone(this)
+
         val entity = RecordingEntity(
             title = file.nameWithoutExtension,
             filePath = file.absolutePath,
@@ -340,12 +460,59 @@ class RecordingService : LifecycleService() {
             durationMillis = durationMillis,
             sizeBytes = file.length(),
             sourceName = source.displayName,
-            resolutionLabel = settings.resolution.label,
-            hasAudio = settings.recordMicrophone && PermissionUtils.hasMicrophone(this)
+            resolutionLabel = if (isVideo) settings.resolution.label else "Audio",
+            hasAudio = if (isVideo) settings.recordMicrophone && micGranted else true,
+            displayName = displayName,
+            contactName = callerName,
+            phoneNumber = phoneNumber,
+            contactPhotoUri = ActiveCall.contactPhotoUri,
+            recordingType = type.name,
+            callDirection = ActiveCall.direction.name,
+            favorite = false,
+            videoAvailable = isVideo,
+            audioAvailable = if (isVideo) settings.recordMicrophone && micGranted else true,
+            waveformPath = null
         )
         repository.add(entity)
         if (settings.deleteOldWhenFull) {
             repository.enforceStorageCap(settings.maxStorageMb.toLong() * 1024L * 1024L)
+        }
+    }
+
+    /**
+     * Enter the foreground with the MICROPHONE service type ONLY (no active
+     * projection during an audio fallback). Requires RECORD_AUDIO to be granted,
+     * which the caller checks first.
+     */
+    private fun startForegroundAudio(source: CallSource): Boolean {
+        val notification = buildNotification(recording = true, source = source)
+        // On Android 14+ the microphone FGS type is a "while-in-use" permission:
+        // starting it from the background (e.g. a call detected while the app was
+        // killed or not armed) throws SecurityException. Catch it and report
+        // failure instead of crashing the whole app.
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+            true
+        } catch (t: Throwable) {
+            AppLog.e("RecordingService", "startForeground(microphone) failed: ${t.message}")
+            false
+        }
+    }
+
+    /**
+     * If nothing is recording or armed, stop the service. A service cold-started
+     * with startForegroundService() MUST either become foreground or stop
+     * promptly, otherwise the system crashes it. Used when an audio fallback is
+     * blocked by the OS so we exit cleanly.
+     */
+    private fun stopIfIdle() {
+        if (!recording && !audioRecording && recorder?.isArmed != true) {
+            runCatching { stopForegroundCompat() }
+            stopSelf()
         }
     }
 
@@ -412,8 +579,10 @@ class RecordingService : LifecycleService() {
     companion object {
         const val ACTION_ARM = "com.autorecorder.app.action.ARM"
         const val ACTION_RECORD_ONESHOT = "com.autorecorder.app.action.RECORD_ONESHOT"
+        const val ACTION_AUDIO_FALLBACK = "com.autorecorder.app.action.AUDIO_FALLBACK"
         const val ACTION_STOP = "com.autorecorder.app.action.STOP"
         const val ACTION_DISARM = "com.autorecorder.app.action.DISARM"
+        const val EXTRA_SOURCE = "com.autorecorder.app.extra.SOURCE"
         private const val NOTIFICATION_ID = 1001
         const val REARM_NOTIFICATION_ID = 1003
 
@@ -446,6 +615,25 @@ class RecordingService : LifecycleService() {
                 live.recordFromExternal(source)
             } else {
                 AppLog.w("RecordingService", "recordNow ignored: session not armed")
+            }
+        }
+
+        /**
+         * A call was detected while the capture session was NOT armed (projection
+         * unavailable — e.g. the screen was locked). Instead of losing the call,
+         * start a mic-only audio recording. Background-safe: routed through the
+         * foreground service so it can start from a receiver/listener.
+         */
+        fun recordAudioFallback(context: Context, source: CallSource) {
+            val live = instance
+            if (live != null) {
+                live.startAudioFallback(source, reason = "not armed at call start")
+            } else {
+                val intent = Intent(context, RecordingService::class.java).apply {
+                    action = ACTION_AUDIO_FALLBACK
+                    putExtra(EXTRA_SOURCE, source.name)
+                }
+                startService(context, intent)
             }
         }
 

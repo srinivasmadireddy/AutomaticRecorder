@@ -32,27 +32,33 @@ public final class CallDetectionCoordinator_Factory implements Factory<CallDetec
 
   private final Provider<RecordingRepository> recordingRepositoryProvider;
 
+  private final Provider<ContactResolver> contactResolverProvider;
+
   public CallDetectionCoordinator_Factory(Provider<Context> contextProvider,
       Provider<SettingsRepository> settingsRepositoryProvider,
-      Provider<RecordingRepository> recordingRepositoryProvider) {
+      Provider<RecordingRepository> recordingRepositoryProvider,
+      Provider<ContactResolver> contactResolverProvider) {
     this.contextProvider = contextProvider;
     this.settingsRepositoryProvider = settingsRepositoryProvider;
     this.recordingRepositoryProvider = recordingRepositoryProvider;
+    this.contactResolverProvider = contactResolverProvider;
   }
 
   @Override
   public CallDetectionCoordinator get() {
-    return newInstance(contextProvider.get(), settingsRepositoryProvider.get(), recordingRepositoryProvider.get());
+    return newInstance(contextProvider.get(), settingsRepositoryProvider.get(), recordingRepositoryProvider.get(), contactResolverProvider.get());
   }
 
   public static CallDetectionCoordinator_Factory create(Provider<Context> contextProvider,
       Provider<SettingsRepository> settingsRepositoryProvider,
-      Provider<RecordingRepository> recordingRepositoryProvider) {
-    return new CallDetectionCoordinator_Factory(contextProvider, settingsRepositoryProvider, recordingRepositoryProvider);
+      Provider<RecordingRepository> recordingRepositoryProvider,
+      Provider<ContactResolver> contactResolverProvider) {
+    return new CallDetectionCoordinator_Factory(contextProvider, settingsRepositoryProvider, recordingRepositoryProvider, contactResolverProvider);
   }
 
   public static CallDetectionCoordinator newInstance(Context context,
-      SettingsRepository settingsRepository, RecordingRepository recordingRepository) {
-    return new CallDetectionCoordinator(context, settingsRepository, recordingRepository);
+      SettingsRepository settingsRepository, RecordingRepository recordingRepository,
+      ContactResolver contactResolver) {
+    return new CallDetectionCoordinator(context, settingsRepository, recordingRepository, contactResolver);
   }
 }

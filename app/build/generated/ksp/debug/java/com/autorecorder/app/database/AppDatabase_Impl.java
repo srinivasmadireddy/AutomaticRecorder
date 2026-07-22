@@ -16,6 +16,7 @@ import java.lang.Override;
 import java.lang.String;
 import java.lang.SuppressWarnings;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -33,13 +34,16 @@ public final class AppDatabase_Impl extends AppDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(1) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(2) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS `recordings` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `filePath` TEXT NOT NULL, `thumbnailPath` TEXT, `createdAtMillis` INTEGER NOT NULL, `durationMillis` INTEGER NOT NULL, `sizeBytes` INTEGER NOT NULL, `sourceName` TEXT NOT NULL, `resolutionLabel` TEXT NOT NULL, `hasAudio` INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `recordings` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `filePath` TEXT NOT NULL, `thumbnailPath` TEXT, `createdAtMillis` INTEGER NOT NULL, `durationMillis` INTEGER NOT NULL, `sizeBytes` INTEGER NOT NULL, `sourceName` TEXT NOT NULL, `resolutionLabel` TEXT NOT NULL, `hasAudio` INTEGER NOT NULL, `displayName` TEXT NOT NULL, `contactName` TEXT, `phoneNumber` TEXT, `contactPhotoUri` TEXT, `recordingType` TEXT NOT NULL, `callDirection` TEXT NOT NULL, `favorite` INTEGER NOT NULL, `videoAvailable` INTEGER NOT NULL, `audioAvailable` INTEGER NOT NULL, `waveformPath` TEXT)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_recordings_createdAtMillis` ON `recordings` (`createdAtMillis`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_recordings_recordingType` ON `recordings` (`recordingType`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_recordings_favorite` ON `recordings` (`favorite`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `recent_activity` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timeMillis` INTEGER NOT NULL, `type` TEXT NOT NULL, `message` TEXT NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ab5cd89c7522b441fd005381b9a05cac')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ad29707c304f2719b5f002ecedca10ea')");
       }
 
       @Override
@@ -89,7 +93,7 @@ public final class AppDatabase_Impl extends AppDatabase {
       @NonNull
       public RoomOpenHelper.ValidationResult onValidateSchema(
           @NonNull final SupportSQLiteDatabase db) {
-        final HashMap<String, TableInfo.Column> _columnsRecordings = new HashMap<String, TableInfo.Column>(10);
+        final HashMap<String, TableInfo.Column> _columnsRecordings = new HashMap<String, TableInfo.Column>(20);
         _columnsRecordings.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecordings.put("title", new TableInfo.Column("title", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecordings.put("filePath", new TableInfo.Column("filePath", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
@@ -100,8 +104,21 @@ public final class AppDatabase_Impl extends AppDatabase {
         _columnsRecordings.put("sourceName", new TableInfo.Column("sourceName", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecordings.put("resolutionLabel", new TableInfo.Column("resolutionLabel", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecordings.put("hasAudio", new TableInfo.Column("hasAudio", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("displayName", new TableInfo.Column("displayName", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("contactName", new TableInfo.Column("contactName", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("phoneNumber", new TableInfo.Column("phoneNumber", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("contactPhotoUri", new TableInfo.Column("contactPhotoUri", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("recordingType", new TableInfo.Column("recordingType", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("callDirection", new TableInfo.Column("callDirection", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("favorite", new TableInfo.Column("favorite", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("videoAvailable", new TableInfo.Column("videoAvailable", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("audioAvailable", new TableInfo.Column("audioAvailable", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecordings.put("waveformPath", new TableInfo.Column("waveformPath", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysRecordings = new HashSet<TableInfo.ForeignKey>(0);
-        final HashSet<TableInfo.Index> _indicesRecordings = new HashSet<TableInfo.Index>(0);
+        final HashSet<TableInfo.Index> _indicesRecordings = new HashSet<TableInfo.Index>(3);
+        _indicesRecordings.add(new TableInfo.Index("index_recordings_createdAtMillis", false, Arrays.asList("createdAtMillis"), Arrays.asList("ASC")));
+        _indicesRecordings.add(new TableInfo.Index("index_recordings_recordingType", false, Arrays.asList("recordingType"), Arrays.asList("ASC")));
+        _indicesRecordings.add(new TableInfo.Index("index_recordings_favorite", false, Arrays.asList("favorite"), Arrays.asList("ASC")));
         final TableInfo _infoRecordings = new TableInfo("recordings", _columnsRecordings, _foreignKeysRecordings, _indicesRecordings);
         final TableInfo _existingRecordings = TableInfo.read(db, "recordings");
         if (!_infoRecordings.equals(_existingRecordings)) {
@@ -125,7 +142,7 @@ public final class AppDatabase_Impl extends AppDatabase {
         }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "ab5cd89c7522b441fd005381b9a05cac", "933e007d7c504346abfb95bb1fc29a36");
+    }, "ad29707c304f2719b5f002ecedca10ea", "d23494b134c33dc9b717ac12d164908d");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;

@@ -32,9 +32,28 @@ class CallNotificationListener : NotificationListenerService() {
         val source = CallSource.fromPackage(sbn.packageName) ?: return
         if (!isCallNotification(sbn)) return
         if (activePackages.add(sbn.packageName)) {
-            AppLog.i("NotifListener", "Call notification from ${source.displayName}")
-            coordinator.onVoipIncoming(source)
+            val callerName = extractCallerName(sbn)
+            AppLog.i("NotifListener", "Call notification from ${source.displayName}${callerName?.let { " · $it" } ?: ""}")
+            coordinator.onVoipIncoming(source, callerName)
         }
+    }
+
+    /**
+     * Best-effort caller name from the ongoing-call notification. VoIP apps
+     * usually put the contact/caller name in the notification title; strip common
+     * call-status suffixes so we get "Sunny" not "Sunny · Ongoing call". Returns
+     * null for generic titles that aren't a name.
+     */
+    private fun extractCallerName(sbn: StatusBarNotification): String? {
+        val extras = sbn.notification?.extras ?: return null
+        val title = extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()?.trim()
+        if (title.isNullOrBlank()) return null
+        val cleaned = title.substringBefore(" · ").substringBefore(" — ").trim()
+        val lower = cleaned.lowercase()
+        if (lower.contains("ongoing") || lower.contains("call in progress") ||
+            lower.contains("incoming") || lower.contains("outgoing") || lower.contains("calling")
+        ) return null
+        return cleaned.ifBlank { null }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {

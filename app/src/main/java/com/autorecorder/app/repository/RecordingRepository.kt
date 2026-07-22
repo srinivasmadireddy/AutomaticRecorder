@@ -20,6 +20,9 @@ class RecordingRepository @Inject constructor(
     private val activityDao: RecentActivityDao
 ) {
     fun observeRecordings(): Flow<List<RecordingEntity>> = recordingDao.observeAll()
+    fun observeVideoRecordings(): Flow<List<RecordingEntity>> = recordingDao.observeVideo()
+    fun observeAudioRecordings(): Flow<List<RecordingEntity>> = recordingDao.observeAudio()
+    fun observeFavoriteRecordings(): Flow<List<RecordingEntity>> = recordingDao.observeFavorites()
     fun observeRecordingsSince(sinceMillis: Long): Flow<List<RecordingEntity>> =
         recordingDao.observeSince(sinceMillis)
     fun observeTotalSize(): Flow<Long> = recordingDao.observeTotalSize()
@@ -33,8 +36,13 @@ class RecordingRepository @Inject constructor(
         return id
     }
 
-    suspend fun rename(recording: RecordingEntity, newTitle: String) {
-        recordingDao.update(recording.copy(title = newTitle))
+    /** Rename = change the user-facing display name; the file/title is unchanged. */
+    suspend fun rename(recording: RecordingEntity, newName: String) {
+        recordingDao.rename(recording.id, newName)
+    }
+
+    suspend fun setFavorite(recording: RecordingEntity, favorite: Boolean) {
+        recordingDao.setFavorite(recording.id, favorite)
     }
 
     suspend fun delete(recording: RecordingEntity) {

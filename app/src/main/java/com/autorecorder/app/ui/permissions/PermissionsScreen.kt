@@ -84,6 +84,8 @@ fun PermissionsScreen() {
         buildList {
             add(android.Manifest.permission.RECORD_AUDIO)
             add(android.Manifest.permission.READ_PHONE_STATE)
+            add(android.Manifest.permission.READ_CALL_LOG)
+            add(android.Manifest.permission.READ_CONTACTS)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(android.Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -109,6 +111,18 @@ fun PermissionsScreen() {
                 "Lets the app detect when a native phone call starts and ends.",
                 PermissionUtils.hasPhoneState(context),
                 PermKind.Runtime(android.Manifest.permission.READ_PHONE_STATE)
+            ),
+            PermItem(
+                "Call log",
+                "Resolves the number and direction of native phone calls for the recording history.",
+                PermissionUtils.hasCallLog(context),
+                PermKind.Runtime(android.Manifest.permission.READ_CALL_LOG)
+            ),
+            PermItem(
+                "Contacts",
+                "Shows the saved contact name and photo for native calls instead of a raw number.",
+                PermissionUtils.hasContacts(context),
+                PermKind.Runtime(android.Manifest.permission.READ_CONTACTS)
             ),
             PermItem(
                 "Notification access",

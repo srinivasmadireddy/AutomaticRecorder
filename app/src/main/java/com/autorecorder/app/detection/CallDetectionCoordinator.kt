@@ -38,7 +38,8 @@ import javax.inject.Singleton
 class CallDetectionCoordinator @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
-    private val recordingRepository: RecordingRepository
+    private val recordingRepository: RecordingRepository,
+    private val contactResolver: ContactResolver
 ) {
     private enum class CallState { IDLE, RINGING, CONNECTED, ENDED }
 
@@ -50,8 +51,12 @@ class CallDetectionCoordinator @Inject constructor(
 
     // ---- Detector entry points -------------------------------------------------
 
-    /** Notification posted / accessibility detected a call screen (VoIP incoming). */
-    fun onVoipIncoming(source: CallSource) = scope.launch { mutex.withLock { handleIncoming(source) } }
+    /**
+     * Notification posted / accessibility detected a call screen (VoIP incoming).
+     * [callerName] is the best-effort name pulled from the notification title.
+     */
+    fun onVoipIncoming(source: CallSource, callerName: String? = null) =
+        scope.launch { mutex.withLock { handleIncoming(source, callerName) } }
 
     /** Notification removed / accessibility navigated away — a FALSE end event. */
     fun onVoipSignalLost(source: CallSource) = scope.launch { mutex.withLock { handleSignalLost(source) } }
@@ -67,7 +72,7 @@ class CallDetectionCoordinator @Inject constructor(
 
     // ---- Transitions -----------------------------------------------------------
 
-    private suspend fun handleIncoming(source: CallSource) {
+    private suspend fun handleIncoming(source: CallSource, callerName: String?) {
         if (!isEligible(source)) return
         if (state == CallState.RINGING || state == CallState.CONNECTED) {
             AppLog.d("CallSM", "Incoming ignored; already handling a call (state=$state)")
@@ -75,8 +80,8 @@ class CallDetectionCoordinator @Inject constructor(
         }
         state = CallState.RINGING
         callSource = source
-        ActiveCall.source = source
-        AppLog.i("CallSM", "CALL_STATE_RINGING (${source.displayName})")
+        ActiveCall.begin(source, callerName)
+        AppLog.i("CallSM", "CALL_STATE_RINGING (${source.displayName}${callerName?.let { " · $it" } ?: ""})")
         recordingRepository.logActivity("CALL_STATE_RINGING", "${source.displayName} ringing")
         startRecordingFlow(source)
     }
@@ -106,7 +111,7 @@ class CallDetectionCoordinator @Inject constructor(
                 if (!isEligible(CallSource.PHONE)) return
                 state = CallState.CONNECTED
                 callSource = CallSource.PHONE
-                ActiveCall.source = CallSource.PHONE
+                ActiveCall.begin(CallSource.PHONE, null)
                 AppLog.i("CallSM", "CALL_STATE_CONNECTED (Phone, direct)")
                 recordingRepository.logActivity("CALL_STATE_CONNECTED", "Phone call connected")
                 startRecordingFlow(CallSource.PHONE)
@@ -119,21 +124,33 @@ class CallDetectionCoordinator @Inject constructor(
         val ended = callSource
         AppLog.i("CallSM", "CALL_STATE_ENDED (${ended?.displayName})")
         recordingRepository.logActivity("CALL_STATE_ENDED", "${ended?.displayName} ended")
-        // Reset the machine and clear any pending re-arm for this call.
+
+        // For native phone calls the call-log row (number, direction, cached name)
+        // only exists once the call ends — resolve it now so the saved recording
+        // shows a contact instead of a raw file name. VoIP calls keep the caller
+        // name captured from the notification at RINGING.
+        if (ended == CallSource.PHONE) {
+            runCatching { contactResolver.resolveLatestNativeCall() }
+        }
+
+        // Reset the machine. ActiveCall.end() keeps the resolved metadata so the
+        // asynchronous finalize in RecordingService can still label the file.
         state = CallState.IDLE
         callSource = null
-        ActiveCall.source = null
         PendingRecording.clear()
         RecordingService.stopRecording(context)
+        ActiveCall.end()
     }
 
-    // ---- Recording flow (UNCHANGED re-arm behavior) ----------------------------
+    // ---- Recording flow --------------------------------------------------------
 
     /**
-     * Starts recording for [source]. If the capture session is armed, records
-     * immediately; otherwise stores a pending request and launches the
-     * over-lock-screen re-arm flow. This is the existing, working flow — kept
-     * intact per requirements.
+     * Starts recording for [source].
+     *  - If the capture session is armed, record video immediately (reusing the
+     *    live projection — no consent dialog).
+     *  - If NOT armed (projection unavailable, e.g. the screen is locked), start a
+     *    mic-only audio recording instead so the call is never lost. This is the
+     *    automatic video → audio fallback: no user interaction required.
      */
     private suspend fun startRecordingFlow(source: CallSource) {
         val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
@@ -142,11 +159,12 @@ class CallDetectionCoordinator @Inject constructor(
             recordingRepository.logActivity("CALL_DETECTED", "Recording ${source.displayName} (locked=$locked, armed)")
             RecordingService.recordNow(context, source)
         } else {
-            AppLog.w("Detection", "CALL_DETECTED_NOT_ARMED (${source.displayName}, locked=$locked)")
-            recordingRepository.logActivity("CALL_DETECTED_NOT_ARMED", "Detected ${source.displayName} while not armed; launching re-arm")
-            PendingRecording.set(source, System.currentTimeMillis())
-            AppLog.i("Detection", "LAUNCHING_REARM_ACTIVITY")
-            RecordingService.launchRearm(context, source)
+            AppLog.w("Detection", "CALL_DETECTED_NOT_ARMED (${source.displayName}, locked=$locked) → audio fallback")
+            recordingRepository.logActivity(
+                "CALL_DETECTED_NOT_ARMED",
+                "Detected ${source.displayName} while not armed; recording audio so the call isn't lost"
+            )
+            RecordingService.recordAudioFallback(context, source)
         }
     }
 

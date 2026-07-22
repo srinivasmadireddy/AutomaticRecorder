@@ -29,8 +29,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
-    <!-- Phone-call detection (read call state). No CALL_LOG / no call-audio capture. -->
+    <!-- Phone-call detection (read call state). No call-audio capture. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!--
+         Resolve a native call's number → contact name/photo/direction so the
+         gallery shows a contact instead of a raw file name. User-granted.
+    -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- Start the recorder again after reboot if the user opted in. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
