@@ -4,6 +4,11 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import com.autorecorder.app.util.AppLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -14,16 +19,27 @@ import java.io.File
  *
  * PLATFORM LIMITATION (surfaced to the user in the UI): on Android 10+ a normal
  * app cannot capture the *far-end* call audio stream. This records the local
- * microphone only — your side of the call plus whatever the speaker plays aloud.
+ * microphone only -- your side of the call plus whatever the speaker plays aloud.
  * It never taps a protected/blocked audio source.
+ *
+ * THREADING: all blocking MediaRecorder work (prepare/start/stop/reset/release)
+ * runs on [Dispatchers.IO]; [start] and [stop] are suspend and serialized by a
+ * Mutex so a start and a stop can never overlap (they used to be serialized only
+ * by both running on the main thread). [stop] runs under NonCancellable so an
+ * in-flight finalize always completes and never leaks a recorder even if the
+ * calling scope is cancelled. Fields shared across threads are @Volatile.
  */
 class AudioRecorder(private val context: Context) {
 
-    private var recorder: MediaRecorder? = null
-    private var outputFile: File? = null
-    private var startedAtMillis: Long = 0L
+    // Serializes start/stop so they can never run concurrently once off the main thread.
+    private val opMutex = Mutex()
+
+    @Volatile private var recorder: MediaRecorder? = null
+    @Volatile private var outputFile: File? = null
+    @Volatile private var startedAtMillis: Long = 0L
 
     /** True after [stop] if the encoder finalized the file cleanly. */
+    @Volatile
     var lastStopSucceeded: Boolean = false
         private set
 
@@ -34,24 +50,27 @@ class AudioRecorder(private val context: Context) {
     /**
      * Start recording to [output]. Tries VOICE_COMMUNICATION first (tuned for
      * calls), then falls back to the plain MIC source. Returns true on success.
+     * Runs entirely on Dispatchers.IO.
      */
-    fun start(output: File): Boolean {
-        if (recorder != null) {
-            AppLog.w("AudioRecorder", "start ignored; already recording")
-            return true
-        }
-        // Prefer VOICE_COMMUNICATION; some devices reject it, so fall back to MIC.
-        for (source in intArrayOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC)) {
-            if (tryStart(output, source)) {
-                outputFile = output
-                startedAtMillis = System.currentTimeMillis()
-                lastStopSucceeded = false
-                AppLog.i("AudioRecorder", "Recording started (source=$source) -> ${output.name}")
-                return true
+    suspend fun start(output: File): Boolean = opMutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (recorder != null) {
+                AppLog.w("AudioRecorder", "start ignored; already recording")
+                return@withContext true
             }
+            // Prefer VOICE_COMMUNICATION; some devices reject it, so fall back to MIC.
+            for (source in intArrayOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC)) {
+                if (tryStart(output, source)) {
+                    outputFile = output
+                    startedAtMillis = System.currentTimeMillis()
+                    lastStopSucceeded = false
+                    AppLog.i("AudioRecorder", "Recording started off-main (source=$source) -> ${output.name}")
+                    return@withContext true
+                }
+            }
+            AppLog.e("AudioRecorder", "Failed to start audio recorder with any source")
+            false
         }
-        AppLog.e("AudioRecorder", "Failed to start audio recorder with any source")
-        return false
     }
 
     private fun tryStart(output: File, audioSource: Int): Boolean {
@@ -79,23 +98,28 @@ class AudioRecorder(private val context: Context) {
         }
     }
 
-    /** Stop recording. Returns the elapsed duration in ms (0 if never started). */
-    fun stop(): Long {
-        val mr = recorder ?: return 0L
-        val duration = System.currentTimeMillis() - startedAtMillis
-        lastStopSucceeded = try {
-            mr.stop()
-            true
-        } catch (t: Throwable) {
-            // stop() throws if it was stopped almost immediately / no valid data.
-            AppLog.w("AudioRecorder", "stop() failed: ${t.message}")
-            false
-        } finally {
-            runCatching { mr.reset() }
-            runCatching { mr.release() }
-            recorder = null
+    /**
+     * Stop recording. Returns the elapsed duration in ms (0 if never started).
+     * Runs on Dispatchers.IO under NonCancellable so teardown always completes.
+     */
+    suspend fun stop(): Long = opMutex.withLock {
+        withContext(NonCancellable + Dispatchers.IO) {
+            val mr = recorder ?: return@withContext 0L
+            val duration = System.currentTimeMillis() - startedAtMillis
+            lastStopSucceeded = try {
+                mr.stop()
+                true
+            } catch (t: Throwable) {
+                // stop() throws if it was stopped almost immediately / no valid data.
+                AppLog.w("AudioRecorder", "stop() failed: ${t.message}")
+                false
+            } finally {
+                runCatching { mr.reset() }
+                runCatching { mr.release() }
+                recorder = null
+            }
+            duration
         }
-        return duration
     }
 
     /** Release without finalizing (teardown/error path). */

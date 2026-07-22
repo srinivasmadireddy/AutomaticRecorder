@@ -152,7 +152,7 @@ class RecordingService : LifecycleService() {
                 val source = intent.getStringExtra(EXTRA_SOURCE)
                     ?.let { runCatching { CallSource.valueOf(it) }.getOrNull() }
                     ?: CallSource.MANUAL
-                startAudioFallback(source, reason = "external request")
+                lifecycleScope.launch { startAudioFallback(source, reason = "external request") }
             }
             ACTION_STOP -> handleStop()
             ACTION_DISARM -> handleDisarm()
@@ -257,7 +257,7 @@ class RecordingService : LifecycleService() {
      * unavailable. Foreground type is MICROPHONE only (no active projection), so
      * it requires RECORD_AUDIO. Returns true if recording actually started.
      */
-    private fun startAudioFallback(source: CallSource, reason: String): Boolean {
+    private suspend fun startAudioFallback(source: CallSource, reason: String): Boolean {
         if (audioRecording) {
             AppLog.d("RecordingService", "Audio fallback ignored; already recording audio")
             return true
@@ -627,7 +627,7 @@ class RecordingService : LifecycleService() {
         fun recordAudioFallback(context: Context, source: CallSource) {
             val live = instance
             if (live != null) {
-                live.startAudioFallback(source, reason = "not armed at call start")
+                live.lifecycleScope.launch { live.startAudioFallback(source, reason = "not armed at call start") }
             } else {
                 val intent = Intent(context, RecordingService::class.java).apply {
                     action = ACTION_AUDIO_FALLBACK

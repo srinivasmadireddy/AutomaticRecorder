@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import com.autorecorder.app.model.CallSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -42,18 +44,27 @@ object MediaUtils {
         return "aud_${tag}_$stamp.m4a"
     }
 
-    /** Extract a single frame as a JPEG thumbnail. Returns null on failure. */
-    fun generateThumbnail(context: Context, videoFile: File): File? {
+    /**
+     * Extract a single frame as a JPEG thumbnail. Returns null on failure.
+     *
+     * Runs entirely on [Dispatchers.IO]: MediaMetadataRetriever frame decoding,
+     * bitmap compression, and the thumbnail file write can each take hundreds of
+     * ms on long recordings, so this must never run on the main thread (it would
+     * jank the UI or ANR). The caller (finalizeRecording) awaits the result, so
+     * the DB row is still written only after the thumbnail is created or skipped.
+     */
+    suspend fun generateThumbnail(context: Context, videoFile: File): File? = withContext(Dispatchers.IO) {
         val retriever = MediaMetadataRetriever()
-        return try {
+        try {
             retriever.setDataSource(videoFile.absolutePath)
             val frame: Bitmap = retriever.getFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                ?: retriever.frameAtTimeFallback() ?: return null
+                ?: retriever.frameAtTimeFallback() ?: return@withContext null
             val out = File(thumbnailsDir(context), videoFile.nameWithoutExtension + ".jpg")
             FileOutputStream(out).use { stream ->
                 frame.compress(Bitmap.CompressFormat.JPEG, 80, stream)
             }
             frame.recycle()
+            AppLog.d("MediaUtils", "Thumbnail generated off-main for ${videoFile.name}")
             out
         } catch (t: Throwable) {
             AppLog.e("MediaUtils", "Thumbnail failed for ${videoFile.name}", t)
@@ -86,6 +97,24 @@ object MediaUtils {
         return String.format(Locale.US, "%.1f %s", value, units[unit])
     }
 
-    fun formatDateTime(millis: Long): String =
-        SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault()).format(Date(millis))
+    // Per-thread cached date formatter. SimpleDateFormat is not thread-safe, so
+    // each thread reuses its own instance instead of allocating one per call --
+    // the gallery search formats every row on every keystroke. The formatter is
+    // rebuilt only if the system default locale actually changes, so the output
+    // is byte-for-byte identical to the previous per-call construction.
+    private val dateTimeFormatCache: ThreadLocal<Pair<Locale, SimpleDateFormat>> =
+        ThreadLocal.withInitial {
+            val loc = Locale.getDefault()
+            loc to SimpleDateFormat("MMM d, yyyy · h:mm a", loc)
+        }
+
+    fun formatDateTime(millis: Long): String {
+        val current = Locale.getDefault()
+        var cached = dateTimeFormatCache.get()!!
+        if (cached.first != current) {
+            cached = current to SimpleDateFormat("MMM d, yyyy · h:mm a", current)
+            dateTimeFormatCache.set(cached)
+        }
+        return cached.second.format(Date(millis))
+    }
 }

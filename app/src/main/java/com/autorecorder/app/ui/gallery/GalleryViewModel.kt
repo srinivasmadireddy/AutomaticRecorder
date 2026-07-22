@@ -9,10 +9,12 @@ import com.autorecorder.app.repository.RecordingRepository
 import com.autorecorder.app.repository.SettingsRepository
 import com.autorecorder.app.util.MediaUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -103,7 +105,13 @@ class GalleryViewModel @Inject constructor(
             videoCount = all.count { it.videoAvailable },
             audioCount = all.count { !it.videoAvailable }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryUiState())
+    }
+        // Run the CPU-heavy search/filter/tab/sort off the main thread. Only
+        // this list processing moves to Default; Room still runs its query on
+        // its own executor, and stateIn still collects (and emits to Compose)
+        // on the main thread.
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryUiState())
 
     private fun applySearch(list: List<RecordingEntity>, q: String): List<RecordingEntity> {
         if (q.isBlank()) return list

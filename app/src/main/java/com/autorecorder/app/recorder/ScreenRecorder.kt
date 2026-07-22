@@ -14,6 +14,12 @@ import android.util.DisplayMetrics
 import android.view.WindowManager
 import com.autorecorder.app.model.RecordingResolution
 import com.autorecorder.app.util.AppLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -43,17 +49,22 @@ import java.io.File
 class ScreenRecorder(
     private val context: Context
 ) {
-    private var projection: MediaProjection? = null
-    private var virtualDisplay: VirtualDisplay? = null
-    private var mediaRecorder: MediaRecorder? = null
-    private var keepAliveReader: ImageReader? = null
-    private var readerThread: HandlerThread? = null
-    private var outputFile: File? = null
-    private var startTime: Long = 0L
-    private var encodeWidth: Int = 1280
-    private var encodeHeight: Int = 720
-    private var densityDpi: Int = 320
+    // Serializes startRecording/stopRecording so they can never overlap once the
+    // blocking recorder work runs off the main thread.
+    private val recorderMutex = Mutex()
 
+    @Volatile private var projection: MediaProjection? = null
+    @Volatile private var virtualDisplay: VirtualDisplay? = null
+    @Volatile private var mediaRecorder: MediaRecorder? = null
+    @Volatile private var keepAliveReader: ImageReader? = null
+    private var readerThread: HandlerThread? = null
+    @Volatile private var outputFile: File? = null
+    @Volatile private var startTime: Long = 0L
+    @Volatile private var encodeWidth: Int = 1280
+    @Volatile private var encodeHeight: Int = 720
+    @Volatile private var densityDpi: Int = 320
+
+    @Volatile
     var lastStopSucceeded: Boolean = false
         private set
 
@@ -143,73 +154,96 @@ class ScreenRecorder(
             .onFailure { AppLog.e("ScreenRecorder", "SURFACE_REATTACH_FAILED", it) }
     }
 
-    /** Begin a recording by pointing the live display at the recorder's surface. */
-    fun startRecording(output: File, bitrate: Int, recordAudio: Boolean) {
-        val vd = virtualDisplay ?: error("Not armed")
-        check(mediaRecorder == null) { "Already recording" }
+    /**
+     * Begin a recording by pointing the live display at the recorder's surface.
+     * All blocking MediaRecorder work (prepare/start) runs on Dispatchers.IO;
+     * the operation is serialized with stopRecording via [recorderMutex].
+     */
+    suspend fun startRecording(output: File, bitrate: Int, recordAudio: Boolean) = recorderMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val vd = virtualDisplay ?: error("Not armed")
+            check(mediaRecorder == null) { "Already recording" }
 
-        val recorder = createRecorder()
-        if (recordAudio) recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-        recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
-        recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-        recorder.setOutputFile(output.absolutePath)
-        recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
-        recorder.setVideoSize(encodeWidth, encodeHeight)
-        recorder.setVideoFrameRate(30)
-        recorder.setVideoEncodingBitRate(bitrate)
-        if (recordAudio) {
-            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            recorder.setAudioEncodingBitRate(128_000)
-            recorder.setAudioSamplingRate(44_100)
+            val recorder = createRecorder()
+            if (recordAudio) recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setOutputFile(output.absolutePath)
+            recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
+            recorder.setVideoSize(encodeWidth, encodeHeight)
+            recorder.setVideoFrameRate(30)
+            recorder.setVideoEncodingBitRate(bitrate)
+            if (recordAudio) {
+                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                recorder.setAudioEncodingBitRate(128_000)
+                recorder.setAudioSamplingRate(44_100)
+            }
+            recorder.prepare()
+
+            // Redirect the already-active display from the keep-alive reader to the
+            // recorder. Frames flow immediately because the display is already live.
+            vd.setSurface(recorder.surface)
+            recorder.start()
+
+            mediaRecorder = recorder
+            outputFile = output
+            startTime = System.currentTimeMillis()
+            lastStopSucceeded = false
+            AppLog.i("ScreenRecorder", "Recording -> ${output.name}")
         }
-        recorder.prepare()
-
-        // Redirect the already-active display from the keep-alive reader to the
-        // recorder. Frames flow immediately because the display is already live.
-        vd.setSurface(recorder.surface)
-        recorder.start()
-
-        mediaRecorder = recorder
-        outputFile = output
-        startTime = System.currentTimeMillis()
-        lastStopSucceeded = false
-        AppLog.i("ScreenRecorder", "Recording -> ${output.name}")
     }
 
-    /** Stop recording, swap back to keep-alive, and stay armed. Returns elapsed ms. */
-    fun stopRecording(): Long {
-        val recorder = mediaRecorder ?: return 0L
-        val elapsed = System.currentTimeMillis() - startTime
+    /**
+     * Stop recording, swap back to keep-alive, and stay armed. Returns elapsed ms.
+     * Runs on Dispatchers.IO under NonCancellable so the encoder is always
+     * finalized and released (no leak) even if the calling scope is cancelled;
+     * serialized with startRecording via [recorderMutex].
+     */
+    suspend fun stopRecording(): Long = recorderMutex.withLock {
+        withContext(NonCancellable + Dispatchers.IO) {
+            val recorder = mediaRecorder ?: return@withContext 0L
+            val elapsed = System.currentTimeMillis() - startTime
 
-        lastStopSucceeded = runCatching { recorder.stop() }
-            .onFailure { AppLog.e("ScreenRecorder", "recorder.stop() failed (file will be discarded)", it) }
-            .isSuccess
-        // Point the display back at the keep-alive reader so the projection stays
-        // active for the next call, THEN release the recorder.
-        runCatching { virtualDisplay?.setSurface(keepAliveReader?.surface) }
-        runCatching { recorder.reset() }
-        runCatching { recorder.release() }
-        mediaRecorder = null
+            lastStopSucceeded = runCatching { recorder.stop() }
+                .onFailure { AppLog.e("ScreenRecorder", "recorder.stop() failed (file will be discarded)", it) }
+                .isSuccess
+            // Point the display back at the keep-alive reader so the projection stays
+            // active for the next call, THEN release the recorder.
+            runCatching { virtualDisplay?.setSurface(keepAliveReader?.surface) }
+            runCatching { recorder.reset() }
+            runCatching { recorder.release() }
+            mediaRecorder = null
 
-        AppLog.i("ScreenRecorder", "Recording stopped (${elapsed}ms, ok=$lastStopSucceeded); still armed & active")
-        return elapsed
+            AppLog.i("ScreenRecorder", "Recording stopped (${elapsed}ms, ok=$lastStopSucceeded); still armed & active")
+            elapsed
+        }
     }
 
-    /** Fully tear down everything. */
-    fun release() {
-        runCatching { mediaRecorder?.let { it.stop(); it.reset(); it.release() } }
-        mediaRecorder = null
-        runCatching { virtualDisplay?.release() }
-        virtualDisplay = null
-        runCatching { keepAliveReader?.close() }
-        keepAliveReader = null
-        runCatching { readerThread?.quitSafely() }
-        readerThread = null
-        runCatching { projection?.unregisterCallback(projectionCallback) }
-        runCatching { projection?.stop() }
-        projection = null
-        if (current === this) current = null
-        AppLog.i("ScreenRecorder", "Session released")
+    /**
+     * Fully tear down everything. Serialized with [startRecording]/[stopRecording]
+     * via [recorderMutex] so teardown can never race an in-flight recorder op
+     * (concurrent stop/release on the same MediaRecorder, or freeing the
+     * VirtualDisplay / ImageReader while a recording is still using them). The
+     * blocking teardown runs on Dispatchers.IO; the (non-coroutine) caller thread
+     * waits for the lock, which is only contended in the rare teardown-during-
+     * recording case (projection revoked mid-call, or destroy/disarm mid-record).
+     */
+    fun release(): Unit = runBlocking(Dispatchers.IO) {
+        recorderMutex.withLock {
+            runCatching { mediaRecorder?.let { it.stop(); it.reset(); it.release() } }
+            mediaRecorder = null
+            runCatching { virtualDisplay?.release() }
+            virtualDisplay = null
+            runCatching { keepAliveReader?.close() }
+            keepAliveReader = null
+            runCatching { readerThread?.quitSafely() }
+            readerThread = null
+            runCatching { projection?.unregisterCallback(projectionCallback) }
+            runCatching { projection?.stop() }
+            projection = null
+            if (current === this@ScreenRecorder) current = null
+            AppLog.i("ScreenRecorder", "Session released")
+        }
     }
 
     companion object {
