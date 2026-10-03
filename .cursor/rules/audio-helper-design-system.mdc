@@ -1,0 +1,102 @@
+---
+description: Global design system for Auto Recorder and Audio Helper UI/UX
+globs: app/src/main/java/com/autorecorder/app/ui/**/*
+alwaysApply: true
+---
+
+# Audio Recorder & Helper Design System
+
+**Use this design system for ALL Auto Recorder and Audio Helper UI/UX work.**
+
+Implementation lives in `app/src/main/java/com/autorecorder/app/ui/theme/`:
+- **`AppColors`** — only approved hex values (never add new hex in composables)
+- **`AppShapes` / `AppSpacing`** — radii and spacing
+- **`AppTypography`** — text hierarchy
+- **`AutoRecorderTheme`** — Material 3 color scheme mapped to brand tokens
+
+Do **not** introduce new colors without explicit user approval.
+
+---
+
+## Color palette (approved)
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| Primary Navy | `#183153` | Major headings, branding, navy emphasis |
+| Primary Blue | `#2563EB` | Primary actions, links, selected tabs, active controls |
+| Blue Light | `#EAF2FF` | Selected backgrounds, soft highlights |
+| Blue Tint | `#DCE9FF` | Pressed/selected soft accents |
+| Background | `#F8FAFC` | App screen background |
+| Surface | `#FFFFFF` | Cards, inputs |
+| Surface Alt | `#F1F5F9` | Secondary sections, pill tracks |
+| Border | `#E2E8F0` | Cards, inputs, dividers, inactive waveform |
+| Text Primary | `#0F172A` | Main text, headings body |
+| Text Secondary | `#475569` | Descriptions, inactive nav |
+| Text Muted | `#64748B` | Hints, timestamps, disabled |
+| Success | `#16A34A` | Granted, positive status |
+| Warning | `#D97706` | Warnings, favorites (star) |
+| Error | `#DC2626` | Errors, recording/destructive |
+| Info | `#0284C7` | Informational accents |
+| Audio Accent | `#4F46E5` | Audio waveform progress, audio media |
+| Video Accent | `#0F766E` | Video media accents |
+
+Derived only via `AppColors.statusSurface(accent)` or documented fields (`MediaScrim`, `OnPrimary`, etc.) — not new hex literals.
+
+**Recordings header:** `recordingsHeaderBackground()` — pastel lavender/sky mesh (`#E8D5FF`, `#C7A7FF`, `#60A5FA`) → white/`Background`; dark title (`TextPrimary`) + muted subtitle; frosted header actions; filter chips below on `Background`.
+
+---
+
+## Usage rules
+
+**Primary:** actions, active nav, selected tabs, links → `AppColors.PrimaryBlue`. Screen titles / brand → `PrimaryNavy` or `TextPrimary`.
+
+**Backgrounds:** screen `Background`, cards `Surface`, sections `SurfaceAlt`, selected blue areas `BlueLight` / `BlueTint`.
+
+**Text:** `TextPrimary` / `TextSecondary` / `TextMuted`. Prefer `MaterialTheme` roles where they map to brand (after static theme).
+
+**Borders:** `Border` only; avoid heavy strokes.
+
+**Status:** Success / Warning / Error / Info only for meaning.
+
+**Recordings:** compact horizontal cards; video thumbnail + play + duration; audio inline play/pause + seekable waveform; waveform active `AudioAccent`, inactive `Border`; play control `PrimaryBlue`; favorite `Warning`.
+
+---
+
+## Components
+
+- **Primary button:** `PrimaryBlue` bg, `OnPrimary` text, `AppShapes.ButtonPill`
+- **Secondary:** `BlueLight` bg, `PrimaryBlue` text
+- **Outlined:** white/surface bg, `PrimaryBlue` border + text
+- **Disabled:** `DisabledSurface` + `TextMuted`
+- **Cards:** `Surface`, `Border`, low elevation, `AppShapes.Card` / `CardLarge`
+- **Inputs:** `Surface`, `Border`, focus `PrimaryBlue`
+- **Tabs/pills:** active `PrimaryBlue` (+ `BlueLight` track); inactive `TextSecondary`
+- **Chips:** default `Surface`/`SurfaceAlt`; selected `BlueLight` + `PrimaryBlue` text
+- **Bottom nav:** `Surface` bar; active `PrimaryBlue`; indicator `BlueLight`
+
+Reuse **`AppIconStyles`** for helper permission/setup icon circles.
+
+---
+
+## Principles
+
+Modern, clean, professional, calm, minimal, scannable, accessible. White cards on `#F8FAFC`, subtle borders, soft elevation, consistent radii (`AppShapes`), compact spacing (`AppSpacing`).
+
+Avoid: random colors, heavy gradients/shadows/borders, oversized cards, inconsistent radii, decorative color without purpose.
+
+---
+
+## Future UI checklist
+
+1. Read this rule and `AppColors`.
+2. Reuse tokens and existing components.
+3. No hardcoded `Color(0x…)` outside `Color.kt`.
+4. Match spacing and hierarchy.
+5. UI-only changes unless the task says otherwise.
+6. New color → ask for approval first.
+
+---
+
+## Accessibility
+
+Maintain sufficient contrast for text on `Surface` and `BlueLight`. Do not rely on color alone for critical state — pair with icons/labels (e.g. granted checkmark + Success tint).

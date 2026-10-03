@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.autorecorder.app.database.RecordingEntity
+import com.autorecorder.app.model.displayLabel
 import com.autorecorder.app.model.GallerySortOrder
 import com.autorecorder.app.model.GalleryViewMode
 import com.autorecorder.app.repository.RecordingRepository
@@ -37,10 +38,6 @@ enum class GalleryFilter(val label: String) {
     THIS_WEEK("This week"),
     FAVORITES("Favorites")
 }
-
-/** Best display label for a row: contact/display name, falling back to the file title. */
-val RecordingEntity.displayLabel: String
-    get() = displayName.ifBlank { title }
 
 /**
  * Immutable UI state for the gallery. View mode and sort come from persisted

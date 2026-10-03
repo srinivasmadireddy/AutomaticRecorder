@@ -62,7 +62,7 @@ class CallDetectionCoordinator @Inject constructor(
 
     /** Samsung often reports PHONE OFFHOOK before WhatsApp posts its notification. */
     private companion object {
-        const val VOIP_OVER_PHONE_DEFER_MS = 1_800L
+        const val VOIP_OVER_PHONE_DEFER_MS = 3_200L
         const val DELEGATED_END_AFTER_NOTIFICATION_REMOVED_MS = 2_500L
     }
 
@@ -97,13 +97,19 @@ class CallDetectionCoordinator @Inject constructor(
         if (!isEligible(source)) return
 
         // Telephony OFFHOOK can arrive before the VoIP notification (common on Samsung).
-        if (state == CallState.CONNECTED && callSource == CallSource.PHONE && source.isVoipApp) {
+        if (source.isVoipApp && callSource == CallSource.PHONE &&
+            (state == CallState.CONNECTED || state == CallState.RINGING || awaitingVoipAfterOffhook)
+        ) {
             if (takeVoipOverPhoneTelephony(source, callerName)) return
         }
 
         cancelDelegatedEndAfterSignalLost()
         if (state == CallState.RINGING || state == CallState.CONNECTED) {
-            AppLog.d("CallSM", "Incoming ignored; already handling a call (state=$state)")
+            if (callSource == source) {
+                AppLog.d("CallSM", "Incoming ignored; already on ${source.displayName}")
+            } else {
+                AppLog.d("CallSM", "Incoming ignored; already handling a call (state=$state)")
+            }
             return
         }
         state = CallState.RINGING
@@ -210,7 +216,7 @@ class CallDetectionCoordinator @Inject constructor(
         // only exists once the call ends — resolve it now so the saved recording
         // shows a contact instead of a raw file name. VoIP calls keep the caller
         // name captured from the notification at RINGING.
-        if (ended == CallSource.PHONE) {
+        if (ended == CallSource.PHONE && !ActiveCall.voipSignalSeen) {
             runCatching { contactResolver.resolveLatestNativeCall() }
         }
 

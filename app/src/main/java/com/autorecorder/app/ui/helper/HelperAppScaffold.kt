@@ -14,8 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.autorecorder.app.ui.theme.AppColors
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +26,6 @@ import androidx.navigation.compose.rememberNavController
 import com.autorecorder.app.R
 import com.autorecorder.app.ui.permissions.PermissionsScreen
 
-private val HelperNavBlue = Color(0xFF2196F3)
 private enum class HelperTab(val route: String, val labelRes: Int, val icon: ImageVector) {
     SETUP("helper_setup", R.string.helper_nav_setup, Icons.Filled.Home),
     PERMISSIONS("helper_permissions", R.string.helper_nav_permissions, Icons.Filled.VerifiedUser)
@@ -70,11 +69,11 @@ fun HelperAppScaffold() {
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = HelperNavBlue,
-                            selectedTextColor = HelperNavBlue,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            indicatorColor = Color(0xFFE3F2FD)
+                            selectedIconColor = AppColors.PrimaryBlue,
+                            selectedTextColor = AppColors.PrimaryBlue,
+                            unselectedIconColor = AppColors.TextSecondary,
+                            unselectedTextColor = AppColors.TextSecondary,
+                            indicatorColor = AppColors.BlueLight
                         )
                     )
                 }

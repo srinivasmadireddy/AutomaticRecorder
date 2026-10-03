@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +27,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.autorecorder.app.ui.components.GradientScreenHeader
+import com.autorecorder.app.ui.theme.AppColors
+import com.autorecorder.app.ui.theme.StatusBarIconStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -54,15 +57,21 @@ fun HomeScreen(
 
     val isRecording = state.recordingState is RecordingState.Recording
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Automatic Recorder") }) }) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+    StatusBarIconStyle(lightIconsOnStatusBar = false, transparentStatusBar = true)
+
+    Scaffold(
+        containerColor = AppColors.Background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+            GradientScreenHeader(title = "Automatic Recorder")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
             // Status banner
             Card(
                 colors = CardDefaults.cardColors(
@@ -78,7 +87,8 @@ fun HomeScreen(
                     Icon(
                         Icons.Filled.FiberManualRecord,
                         contentDescription = null,
-                        tint = if (isRecording) Color(0xFFE53935) else MaterialTheme.colorScheme.outline
+                        tint = if (isRecording) com.autorecorder.app.ui.theme.AppColors.Error
+                        else MaterialTheme.colorScheme.outline
                     )
                     Column {
                         Text(
@@ -117,7 +127,8 @@ fun HomeScreen(
                             Icon(
                                 if (state.armed) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                                 contentDescription = null,
-                                tint = if (state.armed) Color(0xFF2E7D32) else Color(0xFFC62828)
+                                tint = if (state.armed) com.autorecorder.app.ui.theme.AppColors.Success
+                                else com.autorecorder.app.ui.theme.AppColors.Error
                             )
                             Text(
                                 if (state.armed) "Active — armed and waiting for calls"
@@ -201,6 +212,7 @@ fun HomeScreen(
             TextButton(onClick = onOpenLogs) { Text("View activity & logs") }
 
             Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }

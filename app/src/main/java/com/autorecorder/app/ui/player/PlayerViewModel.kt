@@ -23,6 +23,36 @@ class PlayerViewModel @Inject constructor(
     val recording: StateFlow<RecordingEntity?> = _recording
 
     init {
+        reload()
+    }
+
+    private fun reload() {
         viewModelScope.launch { _recording.value = repository.getById(recordingId) }
+    }
+
+    fun toggleFavorite() {
+        val rec = _recording.value ?: return
+        viewModelScope.launch {
+            repository.setFavorite(rec, !rec.favorite)
+            reload()
+        }
+    }
+
+    fun rename(newName: String) {
+        val trimmed = newName.trim()
+        if (trimmed.isEmpty()) return
+        val rec = _recording.value ?: return
+        viewModelScope.launch {
+            repository.rename(rec, trimmed)
+            reload()
+        }
+    }
+
+    fun delete(onDeleted: () -> Unit) {
+        val rec = _recording.value ?: return
+        viewModelScope.launch {
+            repository.delete(rec)
+            onDeleted()
+        }
     }
 }

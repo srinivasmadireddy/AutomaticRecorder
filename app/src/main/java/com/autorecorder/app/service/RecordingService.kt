@@ -732,6 +732,20 @@ class RecordingService : LifecycleService() {
         lifecycleScope.launch { repository.logActivity("DISARMED", "Recording session ended") }
     }
 
+    private fun resolvePersistedCallSource(file: File, active: CallSource): CallSource {
+        ActiveCall.source?.takeIf { it != CallSource.MANUAL }?.let { return it }
+        if (active.isVoipApp) return active
+        val haystack = file.name.lowercase()
+        CallSource.entries
+            .filter { it != CallSource.MANUAL && it != CallSource.PHONE }
+            .firstOrNull { haystack.contains("_${it.name.lowercase()}_") }
+            ?.let { return it }
+        if (active == CallSource.PHONE && ActiveCall.voipSignalSeen) {
+            AppLog.w("RecordingService", "Saving phone-tagged file but VoIP was detected; keeping Phone label")
+        }
+        return active
+    }
+
     private suspend fun finalizeRecording(
         file: File,
         durationMillis: Long,
@@ -746,7 +760,11 @@ class RecordingService : LifecycleService() {
         // Contact metadata resolved by the detection layer for this call (if any).
         val callerName = ActiveCall.callerName
         val phoneNumber = ActiveCall.phoneNumber
-        val displayName = callerName ?: phoneNumber ?: source.displayName
+        val resolvedSource = resolvePersistedCallSource(file, source)
+        val displayName = when {
+            resolvedSource.isVoipApp && !callerName.isNullOrBlank() -> callerName
+            else -> callerName ?: phoneNumber ?: resolvedSource.displayName
+        }
         val micGranted = PermissionUtils.hasMicrophone(this)
         val audible = when {
             !isVideo -> MediaUtils.recordingHasAudibleAudio(file, minPeakAmplitude = 500)
@@ -761,7 +779,7 @@ class RecordingService : LifecycleService() {
             createdAtMillis = System.currentTimeMillis(),
             durationMillis = durationMillis,
             sizeBytes = file.length(),
-            sourceName = source.displayName,
+            sourceName = resolvedSource.displayName,
             resolutionLabel = if (isVideo) settings.resolution.label else "Audio",
             hasAudio = audible,
             displayName = displayName,

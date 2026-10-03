@@ -30,6 +30,10 @@ object ActiveCall {
     @Volatile
     var direction: CallDirection = CallDirection.UNKNOWN
 
+    /** Set when a VoIP app posts a call notification during this session. */
+    @Volatile
+    var voipSignalSeen: Boolean = false
+
     val isActive: Boolean get() = source != null
 
     /** Start tracking a new call, clearing any leftover metadata from the last one. */
@@ -39,6 +43,11 @@ object ActiveCall {
         this.phoneNumber = null
         this.contactPhotoUri = null
         this.direction = CallDirection.UNKNOWN
+        if (source != CallSource.PHONE && source != CallSource.MANUAL) {
+            voipSignalSeen = true
+        } else if (source == CallSource.PHONE) {
+            voipSignalSeen = false
+        }
     }
 
     /**
@@ -56,5 +65,6 @@ object ActiveCall {
         phoneNumber = null
         contactPhotoUri = null
         direction = CallDirection.UNKNOWN
+        voipSignalSeen = false
     }
 }

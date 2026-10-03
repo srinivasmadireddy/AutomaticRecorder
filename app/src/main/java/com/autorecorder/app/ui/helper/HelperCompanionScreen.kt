@@ -52,9 +52,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.autorecorder.app.R
 import com.autorecorder.app.model.RecordingState
-
-private val HelperCardShape = RoundedCornerShape(16.dp)
-private val HelperPrimaryBlue = Color(0xFF2196F3)
+import com.autorecorder.app.ui.theme.AppColors
+import com.autorecorder.app.ui.theme.AppIconStyles
+import com.autorecorder.app.ui.theme.AppShapes
+import com.autorecorder.app.ui.theme.AppIconStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,7 +83,8 @@ fun HelperCompanionScreen(
             Text(
                 stringResource(R.string.helper_app_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = AppColors.PrimaryNavy
             )
             Text(
                 stringResource(R.string.helper_tagline),
@@ -110,9 +112,7 @@ fun HelperCompanionScreen(
             )
 
             HelperToggleSettingCard(
-                icon = Icons.Filled.Videocam,
-                iconBackground = Color(0xFFFFF3E0),
-                iconTint = Color(0xFFF57C00),
+                iconStyle = AppIconStyles.video(Icons.Filled.Videocam),
                 title = stringResource(R.string.settings_helper_passive),
                 description = stringResource(R.string.helper_passive_short_desc),
                 checked = state.passiveWhenMainInstalled,
@@ -121,9 +121,7 @@ fun HelperCompanionScreen(
 
             if (!state.passiveWhenMainInstalled || !state.mainAppInstalled) {
                 HelperToggleSettingCard(
-                    icon = Icons.Filled.PhoneAndroid,
-                    iconBackground = Color(0xFFE8EAF6),
-                    iconTint = Color(0xFF5C6BC0),
+                    iconStyle = AppIconStyles.navy(Icons.Filled.PhoneAndroid),
                     title = stringResource(R.string.helper_standalone_toggle),
                     description = stringResource(R.string.helper_standalone_desc),
                     checked = state.standaloneAutoRecord,
@@ -160,14 +158,14 @@ private fun HelperStatusInfoCard(
         else -> stringResource(R.string.helper_main_missing)
     }
     val iconBg = when {
-        isRecording -> Color(0xFFFFEBEE)
-        readyForLinkedUse -> Color(0xFFE8F5E9)
-        else -> Color(0xFFE3F2FD)
+        isRecording -> AppColors.statusSurface(AppColors.Error)
+        readyForLinkedUse -> AppColors.statusSurface(AppColors.Success)
+        else -> AppColors.BlueLight
     }
     val iconTint = when {
-        isRecording -> Color(0xFFE53935)
-        readyForLinkedUse -> Color(0xFF388E3C)
-        else -> Color(0xFF1976D2)
+        isRecording -> AppColors.Error
+        readyForLinkedUse -> AppColors.Success
+        else -> AppColors.PrimaryBlue
     }
     val statusIcon = when {
         isRecording -> Icons.Filled.FiberManualRecord
@@ -233,27 +231,21 @@ private fun HelperRequiredAccessCard(
             )
 
             HelperPermissionRow(
-                icon = Icons.Filled.Mic,
-                iconBackground = Color(0xFFE8F5E9),
-                iconTint = Color(0xFF388E3C),
+                iconStyle = AppIconStyles.success(Icons.Filled.Mic),
                 title = stringResource(R.string.helper_perm_mic),
                 description = stringResource(R.string.helper_perm_mic_desc),
                 granted = micGranted,
                 onClick = onOpenPermissions
             )
             HelperPermissionRow(
-                icon = Icons.Filled.Notifications,
-                iconBackground = Color(0xFFE3F2FD),
-                iconTint = Color(0xFF1976D2),
+                iconStyle = AppIconStyles.primary(Icons.Filled.Notifications),
                 title = stringResource(R.string.helper_perm_notifications),
                 description = stringResource(R.string.helper_perm_notifications_desc),
                 granted = notificationsGranted,
                 onClick = onOpenPermissions
             )
             HelperPermissionRow(
-                icon = Icons.Filled.PhoneInTalk,
-                iconBackground = Color(0xFFEDE7F6),
-                iconTint = Color(0xFF7B1FA2),
+                iconStyle = AppIconStyles.info(Icons.Filled.PhoneInTalk),
                 title = stringResource(R.string.helper_perm_notif_listener),
                 description = stringResource(R.string.helper_perm_notif_listener_desc),
                 granted = notificationListenerGranted,
@@ -266,10 +258,10 @@ private fun HelperRequiredAccessCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = AppShapes.ButtonPill,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = HelperPrimaryBlue,
-                    contentColor = Color.White
+                    containerColor = AppColors.PrimaryBlue,
+                    contentColor = AppColors.OnPrimary
                 )
             ) {
                 Text(
@@ -284,9 +276,7 @@ private fun HelperRequiredAccessCard(
 
 @Composable
 private fun HelperPermissionRow(
-    icon: ImageVector,
-    iconBackground: Color,
-    iconTint: Color,
+    iconStyle: AppIconStyle,
     title: String,
     description: String,
     granted: Boolean,
@@ -301,7 +291,7 @@ private fun HelperPermissionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        HelperIconCircle(icon = icon, background = iconBackground, tint = iconTint)
+        HelperIconCircle(icon = iconStyle.icon, background = iconStyle.background, tint = iconStyle.tint)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -309,7 +299,7 @@ private fun HelperPermissionRow(
                     Icon(
                         Icons.Filled.CheckCircle,
                         contentDescription = null,
-                        tint = Color(0xFF388E3C),
+                        tint = AppColors.Success,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -331,9 +321,7 @@ private fun HelperPermissionRow(
 
 @Composable
 private fun HelperToggleSettingCard(
-    icon: ImageVector,
-    iconBackground: Color,
-    iconTint: Color,
+    iconStyle: AppIconStyle,
     title: String,
     description: String,
     checked: Boolean,
@@ -347,7 +335,7 @@ private fun HelperToggleSettingCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            HelperIconCircle(icon = icon, background = iconBackground, tint = iconTint)
+            HelperIconCircle(icon = iconStyle.icon, background = iconStyle.background, tint = iconStyle.tint)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -368,10 +356,10 @@ private fun HelperToggleSettingCard(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = HelperPrimaryBlue,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFFBDBDBD)
+                    checkedThumbColor = AppColors.OnPrimary,
+                    checkedTrackColor = AppColors.PrimaryBlue,
+                    uncheckedThumbColor = AppColors.OnPrimary,
+                    uncheckedTrackColor = AppColors.SwitchTrackUnchecked
                 )
             )
         }
@@ -385,8 +373,8 @@ private fun HelperSurfaceCard(
 ) {
     Card(
         modifier = modifier,
-        shape = HelperCardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = AppShapes.CardLarge,
+        colors = CardDefaults.cardColors(containerColor = AppColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         content()

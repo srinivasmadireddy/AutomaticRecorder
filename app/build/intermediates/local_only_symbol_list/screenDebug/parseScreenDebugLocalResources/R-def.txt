@@ -3,6 +3,13 @@ local
 color ic_launcher_background
 drawable ic_launcher_foreground
 drawable ic_record
+drawable ic_source_app
+drawable ic_source_instagram
+drawable ic_source_meet
+drawable ic_source_messenger
+drawable ic_source_phone
+drawable ic_source_telegram
+drawable ic_source_whatsapp
 drawable ic_stop
 id player_view
 layout view_player

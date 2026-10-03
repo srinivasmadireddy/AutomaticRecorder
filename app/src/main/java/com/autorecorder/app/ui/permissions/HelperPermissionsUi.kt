@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -40,15 +39,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.autorecorder.app.R
-
-private val PermPrimaryBlue = Color(0xFF2196F3)
-private val PermCardShape = RoundedCornerShape(16.dp)
+import com.autorecorder.app.ui.theme.AppColors
+import com.autorecorder.app.ui.theme.AppIconStyle
+import com.autorecorder.app.ui.theme.AppIconStyles
+import com.autorecorder.app.ui.theme.AppShapes
 
 @Composable
 internal fun HelperPermissionsContent(
@@ -73,7 +72,8 @@ internal fun HelperPermissionsContent(
             Text(
                 stringResource(R.string.helper_permissions_screen_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = AppColors.PrimaryNavy
             )
             Text(
                 stringResource(R.string.helper_permissions_intro),
@@ -111,14 +111,18 @@ private fun HelperGrantAllCard(
     allRuntimeGranted: Boolean,
     onGrantAll: () -> Unit
 ) {
-    val bg = if (allRuntimeGranted) Color(0xFFE8F5E9) else Color(0xFFE8F4FD)
-    val accent = if (allRuntimeGranted) Color(0xFF388E3C) else PermPrimaryBlue
+    val bg = if (allRuntimeGranted) {
+        AppColors.statusSurface(AppColors.Success)
+    } else {
+        AppColors.BlueLight
+    }
+    val accent = if (allRuntimeGranted) AppColors.Success else AppColors.PrimaryBlue
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (!allRuntimeGranted) Modifier.clickable(onClick = onGrantAll) else Modifier),
-        shape = PermCardShape,
+        shape = AppShapes.CardLarge,
         colors = CardDefaults.cardColors(containerColor = bg),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -139,7 +143,7 @@ private fun HelperGrantAllCard(
                 Icon(
                     if (allRuntimeGranted) Icons.Filled.CheckCircle else Icons.Filled.VerifiedUser,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = AppColors.OnPrimary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -182,8 +186,8 @@ private fun HelperPermissionItemCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = PermCardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = AppShapes.CardLarge,
+        colors = CardDefaults.cardColors(containerColor = AppColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
@@ -229,7 +233,7 @@ private fun HelperPermissionItemCard(
             Icon(
                 if (item.granted) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = if (item.granted) Color(0xFF388E3C) else MaterialTheme.colorScheme.outline,
+                tint = if (item.granted) AppColors.Success else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(20.dp)
             )
 
@@ -243,9 +247,9 @@ private fun HelperPermissionItemCard(
                         }
                     },
                     modifier = Modifier.height(34.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = AppShapes.Chip,
                     contentPadding = ButtonDefaults.ContentPadding,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PermPrimaryBlue)
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.PrimaryBlue)
                 ) {
                     Text(
                         stringResource(R.string.helper_grant_button),
@@ -258,17 +262,11 @@ private fun HelperPermissionItemCard(
     }
 }
 
-private data class HelperIconStyle(
-    val icon: ImageVector,
-    val background: Color,
-    val tint: Color
-)
-
-private fun helperIconStyle(title: String): HelperIconStyle = when (title) {
-    "Microphone" -> HelperIconStyle(Icons.Filled.Mic, Color(0xFFE8F5E9), Color(0xFF388E3C))
-    "Notifications" -> HelperIconStyle(Icons.Filled.Notifications, Color(0xFFE3F2FD), Color(0xFF1976D2))
-    "Notification access" -> HelperIconStyle(Icons.Filled.PhoneInTalk, Color(0xFFEDE7F6), Color(0xFF7B1FA2))
-    "Accessibility (optional)" -> HelperIconStyle(Icons.Filled.Accessibility, Color(0xFFF3E5F5), Color(0xFF8E24AA))
-    "Ignore battery optimization" -> HelperIconStyle(Icons.Filled.BatteryFull, Color(0xFFFFF8E1), Color(0xFFF9A825))
-    else -> HelperIconStyle(Icons.Filled.VerifiedUser, Color(0xFFECEFF1), Color(0xFF607D8B))
+private fun helperIconStyle(title: String): AppIconStyle = when (title) {
+    "Microphone" -> AppIconStyles.success(Icons.Filled.Mic)
+    "Notifications" -> AppIconStyles.primary(Icons.Filled.Notifications)
+    "Notification access" -> AppIconStyles.info(Icons.Filled.PhoneInTalk)
+    "Accessibility (optional)" -> AppIconStyles.neutral(Icons.Filled.Accessibility)
+    "Ignore battery optimization" -> AppIconStyles.warning(Icons.Filled.BatteryFull)
+    else -> AppIconStyles.neutral(Icons.Filled.VerifiedUser)
 }

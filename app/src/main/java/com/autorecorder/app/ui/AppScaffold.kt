@@ -2,8 +2,9 @@ package com.autorecorder.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,8 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.autorecorder.app.ui.theme.AppColors
+import com.autorecorder.app.ui.theme.AppShapes
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -43,9 +45,15 @@ fun AppScaffold() {
     val showBottomBar = TopDestination.entries.any { it.route == currentRoute }
 
     Scaffold(
+        // Let each tab handle the status-bar region (Gallery uses the gradient under the sysbar).
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = Color.White) {
+                NavigationBar(
+                    modifier = Modifier.height(64.dp),
+                    containerColor = AppColors.Background,
+                    tonalElevation = 0.dp
+                ) {
                     TopDestination.entries.forEach { dest ->
                         val selected = backStackEntry?.destination?.hierarchy?.any {
                             it.route == dest.route
@@ -65,9 +73,9 @@ fun AppScaffold() {
                                 if (selected) {
                                     Box(
                                         Modifier
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .background(Color(0xFFE3F2FD))
-                                            .padding(horizontal = 18.dp, vertical = 6.dp)
+                                            .clip(AppShapes.NavIndicator)
+                                            .background(AppColors.BlueLight)
+                                            .padding(horizontal = 10.dp, vertical = 2.dp)
                                     ) {
                                         Icon(dest.icon, contentDescription = dest.label)
                                     }
@@ -77,7 +85,11 @@ fun AppScaffold() {
                             },
                             label = { Text(dest.label) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = Color.Transparent
+                                selectedIconColor = AppColors.PrimaryBlue,
+                                selectedTextColor = AppColors.PrimaryBlue,
+                                unselectedIconColor = AppColors.TextSecondary,
+                                unselectedTextColor = AppColors.TextSecondary,
+                                indicatorColor = androidx.compose.ui.graphics.Color.Transparent
                             )
                         )
                     }
@@ -88,7 +100,7 @@ fun AppScaffold() {
         NavHost(
             navController = navController,
             startDestination = TopDestination.HOME.route,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(bottom = padding.calculateBottomPadding())
         ) {
             composable(TopDestination.HOME.route) {
                 HomeScreen(

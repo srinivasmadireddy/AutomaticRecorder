@@ -11,16 +11,52 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.autorecorder.app.repository.ThemeMode
 
-private val DarkColors = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Teal80
+private val BrandLightColors = lightColorScheme(
+    primary = AppColors.PrimaryBlue,
+    onPrimary = AppColors.OnPrimary,
+    primaryContainer = AppColors.BlueLight,
+    onPrimaryContainer = AppColors.PrimaryBlue,
+    secondary = AppColors.PrimaryNavy,
+    onSecondary = AppColors.OnPrimary,
+    secondaryContainer = AppColors.BlueTint,
+    onSecondaryContainer = AppColors.PrimaryNavy,
+    tertiary = AppColors.Info,
+    onTertiary = AppColors.OnPrimary,
+    background = AppColors.Background,
+    onBackground = AppColors.TextPrimary,
+    surface = AppColors.Surface,
+    onSurface = AppColors.TextPrimary,
+    surfaceVariant = AppColors.SurfaceAlt,
+    onSurfaceVariant = AppColors.TextSecondary,
+    outline = AppColors.Border,
+    outlineVariant = AppColors.Border,
+    error = AppColors.Error,
+    onError = AppColors.OnPrimary,
+    surfaceContainerLowest = AppColors.Surface,
+    surfaceContainerLow = AppColors.Background,
+    surfaceContainer = AppColors.SurfaceAlt,
+    surfaceContainerHigh = AppColors.SurfaceAlt,
+    surfaceContainerHighest = AppColors.Border
 )
 
-private val LightColors = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Teal40
+private val BrandDarkColors = darkColorScheme(
+    primary = AppColors.PrimaryBlue,
+    onPrimary = AppColors.OnPrimary,
+    primaryContainer = AppColors.PrimaryNavy,
+    onPrimaryContainer = AppColors.BlueLight,
+    secondary = AppColors.BlueTint,
+    onSecondary = AppColors.TextPrimary,
+    background = AppColors.TextPrimary,
+    onBackground = AppColors.SurfaceAlt,
+    surface = AppColors.PrimaryNavy,
+    onSurface = AppColors.SurfaceAlt,
+    surfaceVariant = AppColors.PrimaryNavy,
+    onSurfaceVariant = AppColors.TextMuted,
+    outline = AppColors.TextSecondary,
+    error = AppColors.Error,
+    onError = AppColors.OnPrimary,
+    surfaceContainerLow = AppColors.TextPrimary,
+    surfaceContainer = AppColors.PrimaryNavy
 )
 
 @Composable
@@ -39,8 +75,8 @@ fun AutoRecorderTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        dark -> DarkColors
-        else -> LightColors
+        dark -> BrandDarkColors
+        else -> BrandLightColors
     }
 
     MaterialTheme(

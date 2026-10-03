@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.autorecorder.app.ui.components.GradientScreenHeader
+import com.autorecorder.app.ui.theme.AppColors
+import com.autorecorder.app.ui.theme.StatusBarIconStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -220,14 +223,20 @@ fun PermissionsScreen(helperMode: Boolean = BuildConfig.IS_HELPER_APP) {
         return
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Permissions") }) }) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
+    StatusBarIconStyle(lightIconsOnStatusBar = false, transparentStatusBar = true)
+
+    Scaffold(
+        containerColor = AppColors.Background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+            GradientScreenHeader(title = "Permissions")
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
             Text(
                 "Screen capture always uses Android's own MediaProjection consent dialog, shown each session. " +
                     "The permissions below are standard, user-granted access — nothing is granted silently.",
@@ -263,7 +272,8 @@ fun PermissionsScreen(helperMode: Boolean = BuildConfig.IS_HELPER_APP) {
                         Icon(
                             if (item.granted) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                             contentDescription = null,
-                            tint = if (item.granted) Color(0xFF2E7D32) else MaterialTheme.colorScheme.outline
+                            tint = if (item.granted) com.autorecorder.app.ui.theme.AppColors.Success
+                            else MaterialTheme.colorScheme.outline
                         )
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -285,6 +295,7 @@ fun PermissionsScreen(helperMode: Boolean = BuildConfig.IS_HELPER_APP) {
                     }
                 }
             }
+        }
         }
     }
 }
