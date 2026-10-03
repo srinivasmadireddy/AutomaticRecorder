@@ -1,5 +1,6 @@
 package com.autorecorder.app.ui.gallery
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.autorecorder.app.database.RecordingEntity
@@ -9,10 +10,12 @@ import com.autorecorder.app.repository.RecordingRepository
 import com.autorecorder.app.repository.SettingsRepository
 import com.autorecorder.app.util.MediaUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -70,9 +73,17 @@ private data class Transient(
 
 @HiltViewModel
 class GalleryViewModel @Inject constructor(
+    @ApplicationContext context: Context,
     private val repository: RecordingRepository,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
+
+    private val _playbackState = MutableStateFlow(GalleryInlinePlaybackState())
+    val playbackState: StateFlow<GalleryInlinePlaybackState> = _playbackState.asStateFlow()
+
+    private val inlineAudio = GalleryInlineAudioController(context, viewModelScope) { updated ->
+        _playbackState.value = updated
+    }
 
     private val query = MutableStateFlow("")
     private val selectedIds = MutableStateFlow<Set<Long>>(emptySet())
@@ -202,12 +213,29 @@ class GalleryViewModel @Inject constructor(
     fun deleteSelected() {
         val ids = selectedIds.value
         viewModelScope.launch {
-            uiState.value.recordings.filter { it.id in ids }.forEach { repository.delete(it) }
+            uiState.value.recordings.filter { it.id in ids }.forEach {
+                inlineAudio.stopIfActive(it.id)
+                repository.delete(it)
+            }
             clearSelection()
         }
     }
 
     fun delete(recording: RecordingEntity) {
+        inlineAudio.stopIfActive(recording.id)
         viewModelScope.launch { repository.delete(recording) }
+    }
+
+    fun toggleInlineAudioPlayPause(recording: RecordingEntity) {
+        inlineAudio.togglePlayPause(recording)
+    }
+
+    fun seekInlineAudio(recording: RecordingEntity, fraction: Float) {
+        inlineAudio.seekTo(recording, fraction)
+    }
+
+    override fun onCleared() {
+        inlineAudio.release()
+        super.onCleared()
     }
 }

@@ -6,9 +6,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,18 +36,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CallMade
-import androidx.compose.material.icons.filled.CallMissed
-import androidx.compose.material.icons.filled.CallReceived
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -51,21 +55,19 @@ import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -78,10 +80,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -96,6 +101,20 @@ import com.autorecorder.app.ui.components.clickableWithLongPress
 import com.autorecorder.app.ui.components.shimmer
 import com.autorecorder.app.util.MediaUtils
 import java.io.File
+import kotlin.random.Random
+
+private val GalleryPageBackground = Color(0xFFFAFAFA)
+private val GalleryCardBackground = Color.White
+private val GalleryAccentBlue = Color(0xFF2196F3)
+private val GalleryPillTrack = Color(0xFFF0F0F3)
+private val GalleryBorder = Color(0xFFE8E8ED)
+private val GalleryMutedText = Color(0xFF6B7280)
+private val GalleryAudioPanel = Color(0xFFEEF2FF)
+private val GalleryWaveformTint = Color(0xFF9DB4FF)
+
+private val CardShape = RoundedCornerShape(14.dp)
+private val ThumbShape = RoundedCornerShape(12.dp)
+private val ListBottomPadding = 88.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,6 +123,7 @@ fun GalleryScreen(
     viewModel: GalleryViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var searchOpen by remember { mutableStateOf(false) }
@@ -115,6 +135,7 @@ fun GalleryScreen(
     val listState = rememberLazyListState()
 
     Scaffold(
+        containerColor = GalleryPageBackground,
         topBar = {
             if (state.inSelectionMode) {
                 SelectionTopBar(
@@ -138,24 +159,21 @@ fun GalleryScreen(
             }
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-
-            // --- Tabs: All / Video / Audio (hidden during selection) ---
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(GalleryPageBackground)
+        ) {
             if (!state.inSelectionMode) {
-                TabRow(selectedTabIndex = state.tab.ordinal) {
-                    GalleryTab.entries.forEach { t ->
-                        val count = when (t) {
-                            GalleryTab.ALL -> state.allCount
-                            GalleryTab.VIDEO -> state.videoCount
-                            GalleryTab.AUDIO -> state.audioCount
-                        }
-                        Tab(
-                            selected = state.tab == t,
-                            onClick = { viewModel.setTab(t) },
-                            text = { Text("${t.label} ($count)") }
-                        )
-                    }
-                }
+                MediaTypePillsRow(
+                    selected = state.tab,
+                    allCount = state.allCount,
+                    videoCount = state.videoCount,
+                    audioCount = state.audioCount,
+                    onPick = viewModel::setTab,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
 
             AnimatedVisibility(visible = searchOpen && !state.inSelectionMode) {
@@ -172,29 +190,34 @@ fun GalleryScreen(
                     },
                     placeholder = { Text("Search name, number, date or app") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
 
-            // --- Smart filter chips ---
             if (!state.inSelectionMode) {
                 FilterChipsRow(
                     active = state.filter,
-                    onPick = viewModel::setFilter
+                    onPick = viewModel::setFilter,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
 
             when {
-                state.isLoading -> ShimmerGrid()
+                state.isLoading -> ShimmerList()
                 state.isEmpty -> EmptyState(tab = state.tab, filter = state.filter, searching = state.query.isNotBlank())
                 else -> Crossfade(targetState = state.viewMode, animationSpec = tween(250), label = "viewMode") { mode ->
                     when (mode) {
                         GalleryViewMode.GRID -> RecordingsGrid(
                             state = state,
+                            playback = playback,
                             gridState = gridState,
                             onOpen = onOpenPlayer,
                             onToggleSelect = viewModel::toggleSelection,
                             onToggleFavorite = viewModel::toggleFavorite,
+                            onInlinePlayPause = viewModel::toggleInlineAudioPlayPause,
+                            onInlineSeek = viewModel::seekInlineAudio,
                             onShare = { shareOne(context, it) },
                             onDelete = viewModel::delete,
                             onRename = { renameTarget = it },
@@ -202,10 +225,13 @@ fun GalleryScreen(
                         )
                         GalleryViewMode.LIST -> RecordingsList(
                             state = state,
+                            playback = playback,
                             listState = listState,
                             onOpen = onOpenPlayer,
                             onToggleSelect = viewModel::toggleSelection,
                             onToggleFavorite = viewModel::toggleFavorite,
+                            onInlinePlayPause = viewModel::toggleInlineAudioPlayPause,
+                            onInlineSeek = viewModel::seekInlineAudio,
                             onShare = { shareOne(context, it) },
                             onDelete = viewModel::delete,
                             onRename = { renameTarget = it },
@@ -231,7 +257,6 @@ fun GalleryScreen(
 
 /* ----------------------------- Top bars ----------------------------- */
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GalleryTopBar(
     viewMode: GalleryViewMode,
@@ -243,15 +268,26 @@ private fun GalleryTopBar(
     onPickSort: (GallerySortOrder) -> Unit,
     onToggleView: () -> Unit
 ) {
-    TopAppBar(
-        title = { Text("Recordings") },
-        actions = {
+    Surface(color = GalleryPageBackground, shadowElevation = 0.dp) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Recordings",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF111827),
+                modifier = Modifier.weight(1f)
+            )
             IconButton(onClick = onToggleSearch) {
-                Icon(Icons.Filled.Search, contentDescription = "Search")
+                Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color(0xFF374151))
             }
             Box {
                 IconButton(onClick = onOpenSort) {
-                    Icon(Icons.Filled.Sort, contentDescription = "Sort")
+                    Icon(Icons.Filled.Sort, contentDescription = "Sort", tint = Color(0xFF374151))
                 }
                 DropdownMenu(expanded = sortMenuOpen, onDismissRequest = onCloseSort) {
                     GallerySortOrder.entries.forEach { order ->
@@ -269,11 +305,12 @@ private fun GalleryTopBar(
                 Icon(
                     if (viewMode == GalleryViewMode.GRID) Icons.AutoMirrored.Filled.ViewList
                     else Icons.Filled.GridView,
-                    contentDescription = "Toggle grid or list"
+                    contentDescription = "Toggle grid or list",
+                    tint = Color(0xFF374151)
                 )
             }
         }
-    )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -300,175 +337,129 @@ private fun SelectionTopBar(
     )
 }
 
-/* ----------------------------- Filter chips ----------------------------- */
+/* ----------------------------- Type pills & filter chips ----------------------------- */
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FilterChipsRow(active: GalleryFilter, onPick: (GalleryFilter) -> Unit) {
+private fun MediaTypePillsRow(
+    selected: GalleryTab,
+    allCount: Int,
+    videoCount: Int,
+    audioCount: Int,
+    onPick: (GalleryTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(GalleryPillTrack)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // "All" is implicit (no active filter); show the three quick filters.
-        listOf(GalleryFilter.TODAY, GalleryFilter.THIS_WEEK, GalleryFilter.FAVORITES).forEach { f ->
-            FilterChip(
-                selected = active == f,
-                onClick = { onPick(f) },
-                label = { Text(f.label) },
-                leadingIcon = if (f == GalleryFilter.FAVORITES) {
-                    { Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                } else null
-            )
-        }
-    }
-}
-
-/* ----------------------------- Grid ----------------------------- */
-
-@Composable
-private fun RecordingsGrid(
-    state: GalleryUiState,
-    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
-    onOpen: (Long) -> Unit,
-    onToggleSelect: (Long) -> Unit,
-    onToggleFavorite: (RecordingEntity) -> Unit,
-    onShare: (RecordingEntity) -> Unit,
-    onDelete: (RecordingEntity) -> Unit,
-    onRename: (RecordingEntity) -> Unit,
-    onDetails: (RecordingEntity) -> Unit
-) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 180.dp),
-        state = gridState,
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        items(state.recordings, key = { it.id }) { rec ->
-            GridCard(
-                recording = rec,
-                selected = rec.id in state.selectedIds,
-                selectionMode = state.inSelectionMode,
-                onClick = { if (state.inSelectionMode) onToggleSelect(rec.id) else onOpen(rec.id) },
-                onLongClick = { onToggleSelect(rec.id) },
-                onToggleFavorite = { onToggleFavorite(rec) },
-                onShare = { onShare(rec) },
-                onDelete = { onDelete(rec) },
-                onRename = { onRename(rec) },
-                onDetails = { onDetails(rec) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun GridCard(
-    recording: RecordingEntity,
-    selected: Boolean,
-    selectionMode: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    onShare: () -> Unit,
-    onDelete: () -> Unit,
-    onRename: () -> Unit,
-    onDetails: () -> Unit
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = if (selected) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        else CardDefaults.cardColors(),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableWithLongPress(onClick, onLongClick)
-    ) {
-        Column {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-            ) {
-                MediaPreview(recording, Modifier.fillMaxSize())
-                TypeChip(
-                    recording = recording,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
-                )
-                DurationBadge(
-                    text = MediaUtils.formatDuration(recording.durationMillis),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
-                )
-                if (!selectionMode) {
-                    FavoriteToggle(
-                        favorite = recording.favorite,
-                        onToggle = onToggleFavorite,
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    )
-                }
-                if (selected) {
-                    Box(Modifier.fillMaxSize().background(Color(0x5522AA55)))
-                    Icon(
-                        Icons.Filled.CheckCircle, contentDescription = null, tint = Color.White,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+        GalleryTab.entries.forEach { tab ->
+            val count = when (tab) {
+                GalleryTab.ALL -> allCount
+                GalleryTab.VIDEO -> videoCount
+                GalleryTab.AUDIO -> audioCount
+            }
+            val isSelected = selected == tab
+            val icon = when (tab) {
+                GalleryTab.ALL -> Icons.Filled.GridView
+                GalleryTab.VIDEO -> Icons.Filled.Videocam
+                GalleryTab.AUDIO -> Icons.Filled.Mic
             }
             Row(
-                Modifier.fillMaxWidth().padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (isSelected) GalleryAccentBlue else Color.Transparent)
+                    .clickableWithLongPress(onClick = { onPick(tab) }, onLongClick = {})
+                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ContactAvatar(recording, size = 36.dp)
-                Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        DirectionIcon(recording)
-                        Text(
-                            recording.displayLabel,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
-                    Text(
-                        recording.sourceName,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1
-                    )
-                    Text(
-                        MediaUtils.formatDateTime(recording.createdAtMillis),
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-                if (!selectionMode) {
-                    Box {
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "More")
-                        }
-                        ItemMenu(menuOpen, { menuOpen = false }, onClick, onRename, onShare, onDelete, onDetails)
-                    }
-                }
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = if (isSelected) Color.White else GalleryMutedText
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "${tab.label} ($count)",
+                    fontSize = 13.sp,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (isSelected) Color.White else GalleryMutedText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
 }
 
-/* ----------------------------- List ----------------------------- */
+@Composable
+private fun FilterChipsRow(
+    active: GalleryFilter,
+    onPick: (GalleryFilter) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        listOf(GalleryFilter.TODAY, GalleryFilter.THIS_WEEK, GalleryFilter.FAVORITES).forEach { f ->
+            val selected = active == f
+            val shape = RoundedCornerShape(20.dp)
+            Row(
+                Modifier
+                    .clip(shape)
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) GalleryAccentBlue else GalleryBorder,
+                        shape = shape
+                    )
+                    .background(if (selected) Color.White else GalleryCardBackground)
+                    .clickableWithLongPress(onClick = { onPick(f) }, onLongClick = {})
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (f == GalleryFilter.FAVORITES) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = if (selected) GalleryAccentBlue else GalleryMutedText
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    f.label,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (selected) GalleryAccentBlue else GalleryMutedText
+                )
+            }
+        }
+    }
+}
+
+/* ----------------------------- List & grid ----------------------------- */
+
+private val listContentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = ListBottomPadding)
 
 @Composable
 private fun RecordingsList(
     state: GalleryUiState,
+    playback: GalleryInlinePlaybackState,
     listState: androidx.compose.foundation.lazy.LazyListState,
     onOpen: (Long) -> Unit,
     onToggleSelect: (Long) -> Unit,
     onToggleFavorite: (RecordingEntity) -> Unit,
+    onInlinePlayPause: (RecordingEntity) -> Unit,
+    onInlineSeek: (RecordingEntity, Float) -> Unit,
     onShare: (RecordingEntity) -> Unit,
     onDelete: (RecordingEntity) -> Unit,
     onRename: (RecordingEntity) -> Unit,
@@ -476,18 +467,23 @@ private fun RecordingsList(
 ) {
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = listContentPadding,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         items(state.recordings, key = { it.id }) { rec ->
-            ListRow(
+            CompactRecordingCard(
                 recording = rec,
+                playback = playback,
                 selected = rec.id in state.selectedIds,
                 selectionMode = state.inSelectionMode,
-                onClick = { if (state.inSelectionMode) onToggleSelect(rec.id) else onOpen(rec.id) },
+                compact = false,
+                onCardClick = cardClickAction(rec, state.inSelectionMode, onToggleSelect, onOpen),
                 onLongClick = { onToggleSelect(rec.id) },
+                onPlayFromMenu = playMenuAction(rec, onOpen, onInlinePlayPause),
                 onToggleFavorite = { onToggleFavorite(rec) },
+                onInlinePlayPause = { onInlinePlayPause(rec) },
+                onInlineSeek = { fraction -> onInlineSeek(rec, fraction) },
                 onShare = { onShare(rec) },
                 onDelete = { onDelete(rec) },
                 onRename = { onRename(rec) },
@@ -498,179 +494,581 @@ private fun RecordingsList(
 }
 
 @Composable
-private fun ListRow(
+private fun RecordingsGrid(
+    state: GalleryUiState,
+    playback: GalleryInlinePlaybackState,
+    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
+    onOpen: (Long) -> Unit,
+    onToggleSelect: (Long) -> Unit,
+    onToggleFavorite: (RecordingEntity) -> Unit,
+    onInlinePlayPause: (RecordingEntity) -> Unit,
+    onInlineSeek: (RecordingEntity, Float) -> Unit,
+    onShare: (RecordingEntity) -> Unit,
+    onDelete: (RecordingEntity) -> Unit,
+    onRename: (RecordingEntity) -> Unit,
+    onDetails: (RecordingEntity) -> Unit
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        state = gridState,
+        contentPadding = listContentPadding,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(state.recordings, key = { it.id }) { rec ->
+            CompactRecordingCard(
+                recording = rec,
+                playback = playback,
+                selected = rec.id in state.selectedIds,
+                selectionMode = state.inSelectionMode,
+                compact = true,
+                onCardClick = cardClickAction(rec, state.inSelectionMode, onToggleSelect, onOpen),
+                onLongClick = { onToggleSelect(rec.id) },
+                onPlayFromMenu = playMenuAction(rec, onOpen, onInlinePlayPause),
+                onToggleFavorite = { onToggleFavorite(rec) },
+                onInlinePlayPause = { onInlinePlayPause(rec) },
+                onInlineSeek = { fraction -> onInlineSeek(rec, fraction) },
+                onShare = { onShare(rec) },
+                onDelete = { onDelete(rec) },
+                onRename = { onRename(rec) },
+                onDetails = { onDetails(rec) }
+            )
+        }
+    }
+}
+
+private fun cardClickAction(
+    rec: RecordingEntity,
+    selectionMode: Boolean,
+    onToggleSelect: (Long) -> Unit,
+    onOpen: (Long) -> Unit
+): () -> Unit = {
+    when {
+        selectionMode -> onToggleSelect(rec.id)
+        rec.videoAvailable -> onOpen(rec.id)
+    }
+}
+
+private fun playMenuAction(
+    rec: RecordingEntity,
+    onOpen: (Long) -> Unit,
+    onInlinePlayPause: (RecordingEntity) -> Unit
+): () -> Unit = {
+    if (rec.videoAvailable) onOpen(rec.id) else onInlinePlayPause(rec)
+}
+
+@Composable
+private fun CompactRecordingCard(
     recording: RecordingEntity,
+    playback: GalleryInlinePlaybackState,
     selected: Boolean,
     selectionMode: Boolean,
-    onClick: () -> Unit,
+    compact: Boolean,
+    onCardClick: () -> Unit,
     onLongClick: () -> Unit,
+    onPlayFromMenu: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onInlinePlayPause: () -> Unit,
+    onInlineSeek: (Float) -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
     onRename: () -> Unit,
     onDetails: () -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val isVideo = recording.videoAvailable
+    val borderColor = if (selected) GalleryAccentBlue else GalleryBorder
+    val cardClickable = selectionMode || isVideo
+    val listThumbWidth = if (compact) 0.dp else if (isVideo) 112.dp else 128.dp
+    val listThumbHeight = if (compact) 0.dp else if (isVideo) 76.dp else 84.dp
+
     Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = if (selected) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        else CardDefaults.cardColors(),
-        modifier = Modifier.fillMaxWidth().clickableWithLongPress(onClick, onLongClick)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(containerColor = GalleryCardBackground),
+        shape = CardShape,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, borderColor, CardShape)
+            .then(
+                if (cardClickable) {
+                    Modifier.clickableWithLongPress(onCardClick, onLongClick)
+                } else {
+                    Modifier.clickableWithLongPress(onClick = {}, onLongClick = onLongClick)
+                }
+            )
     ) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (selected) {
-                Icon(
-                    Icons.Filled.CheckCircle, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-            }
-            ContactAvatar(recording, size = 48.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    DirectionIcon(recording)
-                    Text(recording.displayLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (compact) {
+            Column(Modifier.padding(10.dp)) {
+                if (isVideo) {
+                    VideoRecordingThumbnail(
+                        recording = recording,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1.35f)
+                    )
+                } else {
+                    AudioInlinePlayerPanel(
+                        recording = recording,
+                        playback = playback,
+                        enabled = !selectionMode,
+                        compact = true,
+                        onPlayPause = onInlinePlayPause,
+                        onSeek = onInlineSeek,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1.35f)
+                    )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(recording.sourceName, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(6.dp))
-                    TypeChip(recording, inline = true)
-                }
-                Text(
-                    "${MediaUtils.formatDateTime(recording.createdAtMillis)} · ${MediaUtils.formatDuration(recording.durationMillis)} · ${MediaUtils.formatSize(recording.sizeBytes)}",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
-                )
-            }
-            if (!selectionMode) {
-                FavoriteToggle(favorite = recording.favorite, onToggle = onToggleFavorite)
-                Box {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "More")
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .then(
+                                if (!isVideo && !selectionMode) {
+                                    Modifier.clickableWithLongPress(onClick = {}, onLongClick = onLongClick)
+                                } else Modifier
+                            )
+                    ) {
+                        if (selected) {
+                            Icon(
+                                Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = GalleryAccentBlue,
+                                modifier = Modifier.padding(bottom = 4.dp)
+                            )
+                        }
+                        Text(
+                            recording.displayLabel,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        SourceRow(recording.sourceName, iconSize = 12.dp, textSize = 11.sp)
                     }
-                    ItemMenu(menuOpen, { menuOpen = false }, onClick, onRename, onShare, onDelete, onDetails)
+                    if (!selectionMode) {
+                        RecordingCardActions(
+                            favorite = recording.favorite,
+                            onToggleFavorite = onToggleFavorite,
+                            menuOpen = menuOpen,
+                            onOpenMenu = { menuOpen = true },
+                            onDismissMenu = { menuOpen = false },
+                            onPlay = onPlayFromMenu,
+                            onRename = onRename,
+                            onShare = onShare,
+                            onDelete = onDelete,
+                            onDetails = onDetails,
+                            iconSize = 20.dp,
+                            buttonSize = 32.dp
+                        )
+                    }
+                }
+            }
+        } else {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selected) {
+                    Icon(
+                        Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = GalleryAccentBlue,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
+                if (isVideo) {
+                    VideoRecordingThumbnail(
+                        recording = recording,
+                        modifier = Modifier.size(width = listThumbWidth, height = listThumbHeight)
+                    )
+                } else {
+                    AudioInlinePlayerPanel(
+                        recording = recording,
+                        playback = playback,
+                        enabled = !selectionMode,
+                        compact = false,
+                        onPlayPause = onInlinePlayPause,
+                        onSeek = onInlineSeek,
+                        modifier = Modifier.size(width = listThumbWidth, height = listThumbHeight)
+                    )
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 12.dp)
+                        .then(
+                            if (!isVideo && !selectionMode) {
+                                Modifier.clickableWithLongPress(onClick = {}, onLongClick = onLongClick)
+                            } else Modifier
+                        )
+                ) {
+                    Text(
+                        recording.displayLabel,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF111827),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    SourceRow(recording.sourceName, modifier = Modifier.padding(top = 4.dp))
+                    Text(
+                        MediaUtils.formatDateTime(recording.createdAtMillis),
+                        fontSize = 12.sp,
+                        color = GalleryMutedText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                if (!selectionMode) {
+                    RecordingCardActions(
+                        favorite = recording.favorite,
+                        onToggleFavorite = onToggleFavorite,
+                        menuOpen = menuOpen,
+                        onOpenMenu = { menuOpen = true },
+                        onDismissMenu = { menuOpen = false },
+                        onPlay = onPlayFromMenu,
+                        onRename = onRename,
+                        onShare = onShare,
+                        onDelete = onDelete,
+                        onDetails = onDetails,
+                        iconSize = 22.dp,
+                        buttonSize = 36.dp
+                    )
                 }
             }
         }
     }
 }
 
-/* ----------------------------- Shared pieces ----------------------------- */
-
-/** Video → thumbnail; audio → mic/waveform tile. */
 @Composable
-private fun MediaPreview(recording: RecordingEntity, modifier: Modifier) {
-    if (recording.videoAvailable && recording.thumbnailPath != null) {
-        AsyncImage(
-            model = File(recording.thumbnailPath),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier.background(Color(0xFF1C1C1C))
-        )
-    } else if (recording.videoAvailable) {
-        Box(modifier.background(Color(0xFF1C1C1C)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Videocam, contentDescription = null, tint = Color.White)
+private fun RecordingCardActions(
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    menuOpen: Boolean,
+    onOpenMenu: () -> Unit,
+    onDismissMenu: () -> Unit,
+    onPlay: () -> Unit,
+    onRename: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    onDetails: () -> Unit,
+    iconSize: androidx.compose.ui.unit.Dp,
+    buttonSize: androidx.compose.ui.unit.Dp
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(buttonSize)) {
+            Icon(
+                if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                contentDescription = if (favorite) "Unfavorite" else "Favorite",
+                tint = if (favorite) Color(0xFFFFC107) else GalleryMutedText,
+                modifier = Modifier.size(iconSize)
+            )
         }
-    } else {
-        // Audio-only recording — show a mic + waveform tile.
-        Box(
-            modifier.background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+            IconButton(onClick = onOpenMenu, modifier = Modifier.size(buttonSize)) {
                 Icon(
-                    Icons.Filled.Mic, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(28.dp)
-                )
-                Icon(
-                    Icons.Filled.GraphicEq, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
-                    modifier = Modifier.size(40.dp)
+                    Icons.Filled.MoreVert,
+                    contentDescription = "More",
+                    tint = GalleryMutedText,
+                    modifier = Modifier.size(iconSize)
                 )
             }
-        }
-    }
-}
-
-/** Circular contact avatar: photo if available, else colored initials. */
-@Composable
-private fun ContactAvatar(recording: RecordingEntity, size: androidx.compose.ui.unit.Dp) {
-    val photo = recording.contactPhotoUri
-    if (photo != null) {
-        AsyncImage(
-            model = photo,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(size).clip(CircleShape).background(Color(0xFFBBBBBB))
-        )
-    } else {
-        val label = recording.displayLabel
-        Box(
-            Modifier.size(size).clip(CircleShape).background(avatarColor(label)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                initialsOf(label),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = (size.value / 2.4f).sp
+            ItemMenu(
+                expanded = menuOpen,
+                onDismiss = onDismissMenu,
+                onPlay = onPlay,
+                onRename = onRename,
+                onShare = onShare,
+                onDelete = onDelete,
+                onDetails = onDetails
             )
         }
     }
 }
 
-/** Small "Video"/"Audio" type chip. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TypeChip(recording: RecordingEntity, modifier: Modifier = Modifier, inline: Boolean = false) {
-    val isVideo = recording.videoAvailable
-    val label = if (isVideo) "Video" else "Audio"
-    val icon = if (isVideo) Icons.Filled.Videocam else Icons.Filled.Mic
-    if (inline) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.secondary)
-            Spacer(Modifier.width(2.dp))
-            Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary)
+private fun VideoRecordingThumbnail(recording: RecordingEntity, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(ThumbShape)
+            .background(Color(0xFF1A1A1A))
+    ) {
+        if (recording.thumbnailPath != null) {
+            AsyncImage(
+                model = File(recording.thumbnailPath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
         }
-    } else {
+        TypeBadge(
+            label = "Video",
+            icon = Icons.Filled.Videocam,
+            dark = true,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(6.dp)
+        )
         Box(
-            modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xB3000000))
-                .padding(horizontal = 6.dp, vertical = 2.dp)
+            Modifier
+                .align(Alignment.Center)
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.92f)),
+            contentAlignment = Alignment.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color.White)
-                Spacer(Modifier.width(3.dp))
-                Text(label, color = Color.White, fontSize = 11.sp)
+            Icon(
+                Icons.Filled.PlayArrow,
+                contentDescription = null,
+                tint = Color(0xFF111827),
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        DurationBadge(
+            text = MediaUtils.formatDuration(recording.durationMillis),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
+        )
+    }
+}
+
+@Composable
+private fun AudioInlinePlayerPanel(
+    recording: RecordingEntity,
+    playback: GalleryInlinePlaybackState,
+    enabled: Boolean,
+    compact: Boolean,
+    onPlayPause: () -> Unit,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isActive = playback.isActiveFor(recording.id)
+    val durationMs = when {
+        isActive && playback.durationMs > 0L -> playback.durationMs
+        else -> recording.durationMillis.coerceAtLeast(0L)
+    }
+    val positionMs = if (isActive) playback.positionMs else 0L
+    val progress = if (durationMs > 0L) positionMs.toFloat() / durationMs.toFloat() else 0f
+    val showPause = isActive && playback.isPlaying && !playback.isBuffering
+    val showBuffering = isActive && playback.isBuffering
+
+    val playButtonSize = if (compact) 32.dp else 36.dp
+    val playIconSize = if (compact) 18.dp else 20.dp
+    val innerPadding = if (compact) 6.dp else 8.dp
+
+    Box(
+        modifier
+            .clip(ThumbShape)
+            .background(GalleryAudioPanel)
+            .border(1.dp, GalleryAccentBlue.copy(alpha = 0.12f), ThumbShape)
+    ) {
+        TypeBadge(
+            label = "Audio",
+            icon = Icons.Filled.Mic,
+            dark = false,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(6.dp)
+        )
+        Row(
+            Modifier
+                .matchParentSize()
+                .padding(start = innerPadding, end = innerPadding, top = 22.dp, bottom = innerPadding),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(playButtonSize)
+                    .clip(CircleShape)
+                    .background(GalleryAccentBlue.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                IconButton(
+                    onClick = onPlayPause,
+                    enabled = enabled,
+                    modifier = Modifier.size(playButtonSize)
+                ) {
+                    when {
+                        showBuffering -> CircularProgressIndicator(
+                            modifier = Modifier.size(playIconSize),
+                            strokeWidth = 2.dp,
+                            color = GalleryAccentBlue
+                        )
+                        showPause -> Icon(
+                            Icons.Filled.Pause,
+                            contentDescription = "Pause",
+                            tint = GalleryAccentBlue,
+                            modifier = Modifier.size(playIconSize)
+                        )
+                        else -> Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = "Play",
+                            tint = GalleryAccentBlue,
+                            modifier = Modifier.size(playIconSize)
+                        )
+                    }
+                }
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 2.dp)
+            ) {
+                SeekableWaveform(
+                    progress = progress,
+                    seed = recording.id.toInt(),
+                    enabled = enabled,
+                    onSeek = onSeek,
+                    barHeight = if (compact) 22.dp else 26.dp
+                )
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        MediaUtils.formatDuration(positionMs),
+                        fontSize = if (compact) 9.sp else 10.sp,
+                        color = GalleryAccentBlue,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        MediaUtils.formatDuration(durationMs),
+                        fontSize = if (compact) 9.sp else 10.sp,
+                        color = GalleryMutedText
+                    )
+                }
             }
         }
     }
 }
 
-/** Call-direction arrow, shown only when known. */
 @Composable
-private fun DirectionIcon(recording: RecordingEntity) {
-    val dir = CallDirection.fromName(recording.callDirection)
-    if (dir == CallDirection.UNKNOWN) return
-    val (icon, tint) = when (dir) {
-        CallDirection.INCOMING -> Icons.Filled.CallReceived to Color(0xFF2E7D32)
-        CallDirection.OUTGOING -> Icons.Filled.CallMade to Color(0xFF1565C0)
-        CallDirection.MISSED -> Icons.Filled.CallMissed to Color(0xFFC62828)
-        CallDirection.UNKNOWN -> return
+private fun SeekableWaveform(
+    progress: Float,
+    seed: Int,
+    enabled: Boolean,
+    onSeek: (Float) -> Unit,
+    barHeight: androidx.compose.ui.unit.Dp
+) {
+    val bars = remember(seed) {
+        Random(seed).let { r -> List(28) { r.nextFloat() * 0.65f + 0.25f } }
     }
-    Icon(icon, contentDescription = dir.name, tint = tint, modifier = Modifier.size(15.dp).padding(end = 2.dp))
+    var dragProgress by remember { mutableStateOf<Float?>(null) }
+    val displayProgress = (dragProgress ?: progress).coerceIn(0f, 1f)
+    val density = LocalDensity.current
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(barHeight)
+            .then(
+                if (enabled) {
+                    Modifier.pointerInput(seed) {
+                        detectTapGestures { offset ->
+                            val fraction = (offset.x / size.width).coerceIn(0f, 1f)
+                            onSeek(fraction)
+                        }
+                    }.pointerInput(seed, density) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { start ->
+                                dragProgress = (start.x / size.width).coerceIn(0f, 1f)
+                            },
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                dragProgress = (change.position.x / size.width).coerceIn(0f, 1f)
+                            },
+                            onDragEnd = {
+                                dragProgress?.let(onSeek)
+                                dragProgress = null
+                            },
+                            onDragCancel = { dragProgress = null }
+                        )
+                    }
+                } else Modifier
+            )
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            bars.forEachIndexed { index, h ->
+                val barCenter = (index + 0.5f) / bars.size
+                val played = barCenter <= displayProgress
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(barHeight * h)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(
+                            if (played) GalleryAccentBlue.copy(alpha = 0.85f)
+                            else GalleryWaveformTint.copy(alpha = 0.45f)
+                        )
+                )
+            }
+        }
+    }
 }
 
 @Composable
-private fun FavoriteToggle(favorite: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onToggle, modifier = modifier) {
-        Icon(
-            if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-            contentDescription = if (favorite) "Unfavorite" else "Favorite",
-            tint = if (favorite) Color(0xFFFFC107) else MaterialTheme.colorScheme.onSurfaceVariant
+private fun TypeBadge(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    dark: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val bg = if (dark) Color(0xCC000000) else Color.White.copy(alpha = 0.92f)
+    val fg = if (dark) Color.White else GalleryMutedText
+    Row(
+        modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(bg)
+            .padding(horizontal = 6.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(11.dp), tint = fg)
+        Spacer(Modifier.width(3.dp))
+        Text(label, color = fg, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun SourceRow(
+    sourceName: String,
+    modifier: Modifier = Modifier,
+    iconSize: androidx.compose.ui.unit.Dp = 14.dp,
+    textSize: androidx.compose.ui.unit.TextUnit = 13.sp
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        SourceLeadingIcon(sourceName, iconSize)
+        Spacer(Modifier.width(4.dp))
+        Text(
+            sourceName,
+            fontSize = textSize,
+            color = GalleryMutedText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+@Composable
+private fun SourceLeadingIcon(sourceName: String, size: androidx.compose.ui.unit.Dp) {
+    val lower = sourceName.lowercase()
+    val (icon, tint) = when {
+        lower.contains("whatsapp") -> Icons.Filled.Chat to Color(0xFF25D366)
+        lower.contains("phone") || lower.contains("telephony") || lower.contains("dialer") ->
+            Icons.Filled.Phone to GalleryAccentBlue
+        else -> Icons.Filled.Phone to GalleryMutedText
+    }
+    Icon(icon, contentDescription = null, modifier = Modifier.size(size), tint = tint)
 }
 
 @Composable
@@ -678,10 +1076,10 @@ private fun DurationBadge(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xB3000000))
+            .background(Color(0xCC000000))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        Text(text, color = Color.White, fontSize = 12.sp)
+        Text(text, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -696,16 +1094,27 @@ private fun ItemMenu(
     onDetails: () -> Unit
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(text = { Text("Play") }, leadingIcon = { Icon(Icons.Filled.PlayArrow, null) },
-            onClick = { onDismiss(); onPlay() })
-        DropdownMenuItem(text = { Text("Rename") },
-            onClick = { onDismiss(); onRename() })
-        DropdownMenuItem(text = { Text("Share") }, leadingIcon = { Icon(Icons.Filled.Share, null) },
-            onClick = { onDismiss(); onShare() })
-        DropdownMenuItem(text = { Text("Details") }, leadingIcon = { Icon(Icons.Filled.Info, null) },
-            onClick = { onDismiss(); onDetails() })
-        DropdownMenuItem(text = { Text("Delete") }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
-            onClick = { onDismiss(); onDelete() })
+        DropdownMenuItem(
+            text = { Text("Play") },
+            leadingIcon = { Icon(Icons.Filled.PlayArrow, null) },
+            onClick = { onDismiss(); onPlay() }
+        )
+        DropdownMenuItem(text = { Text("Rename") }, onClick = { onDismiss(); onRename() })
+        DropdownMenuItem(
+            text = { Text("Share") },
+            leadingIcon = { Icon(Icons.Filled.Share, null) },
+            onClick = { onDismiss(); onShare() }
+        )
+        DropdownMenuItem(
+            text = { Text("Details") },
+            leadingIcon = { Icon(Icons.Filled.Info, null) },
+            onClick = { onDismiss(); onDetails() }
+        )
+        DropdownMenuItem(
+            text = { Text("Delete") },
+            leadingIcon = { Icon(Icons.Filled.Delete, null) },
+            onClick = { onDismiss(); onDelete() }
+        )
     }
 }
 
@@ -720,35 +1129,50 @@ private fun EmptyState(tab: GalleryTab, filter: GalleryFilter, searching: Boolea
     }
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
+            Icon(icon, contentDescription = null, tint = GalleryAccentBlue, modifier = Modifier.size(64.dp))
             Text(
-                subtitle, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = GalleryMutedText,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
 }
 
 @Composable
-private fun ShimmerGrid() {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 180.dp),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+private fun ShimmerList() {
+    LazyColumn(
+        contentPadding = listContentPadding,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(8) {
-            Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                Column {
-                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).shimmer())
+        items(6) {
+            Card(
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                colors = CardDefaults.cardColors(containerColor = GalleryCardBackground),
+                shape = CardShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, GalleryBorder, CardShape)
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(112.dp, 76.dp).clip(ThumbShape).shimmer())
                     Column(
-                        Modifier.padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        Modifier
+                            .weight(1f)
+                            .padding(start = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(Modifier.fillMaxWidth(0.7f).height(14.dp).clip(RoundedCornerShape(4.dp)).shimmer())
-                        Box(Modifier.fillMaxWidth(0.4f).height(12.dp).clip(RoundedCornerShape(4.dp)).shimmer())
+                        Box(Modifier.fillMaxWidth(0.75f).height(14.dp).clip(RoundedCornerShape(4.dp)).shimmer())
+                        Box(Modifier.fillMaxWidth(0.45f).height(12.dp).clip(RoundedCornerShape(4.dp)).shimmer())
+                        Box(Modifier.fillMaxWidth(0.55f).height(11.dp).clip(RoundedCornerShape(4.dp)).shimmer())
                     }
                 }
             }
@@ -788,7 +1212,9 @@ private fun DetailsDialog(recording: RecordingEntity, onDismiss: () -> Unit) {
                 recording.phoneNumber?.let { DetailRow("Number", it) }
                 DetailRow("App / source", recording.sourceName)
                 DetailRow("Type", if (recording.videoAvailable) "Video" else "Audio only")
-                if (dir != CallDirection.UNKNOWN) DetailRow("Direction", dir.name.lowercase().replaceFirstChar { it.uppercase() })
+                if (dir != CallDirection.UNKNOWN) {
+                    DetailRow("Direction", dir.name.lowercase().replaceFirstChar { it.uppercase() })
+                }
                 DetailRow("Date", MediaUtils.formatDateTime(recording.createdAtMillis))
                 DetailRow("Duration", MediaUtils.formatDuration(recording.durationMillis))
                 DetailRow("Size", MediaUtils.formatSize(recording.sizeBytes))
@@ -809,28 +1235,6 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
-/* ----------------------------- Avatar helpers ----------------------------- */
-
-private fun initialsOf(name: String): String {
-    val parts = name.trim().split(" ", "·", "-").map { it.trim() }.filter { it.isNotBlank() }
-    return when {
-        parts.isEmpty() -> "?"
-        parts.size == 1 -> parts[0].take(if (parts[0].firstOrNull()?.isDigit() == true) 1 else 2).uppercase()
-        else -> (parts[0].take(1) + parts.last().take(1)).uppercase()
-    }
-}
-
-private val AVATAR_COLORS = listOf(
-    Color(0xFF5C6BC0), Color(0xFF26A69A), Color(0xFFEF5350), Color(0xFFAB47BC),
-    Color(0xFF42A5F5), Color(0xFF66BB6A), Color(0xFFFFA726), Color(0xFF8D6E63)
-)
-
-private fun avatarColor(key: String): Color {
-    if (key.isBlank()) return AVATAR_COLORS.first()
-    val idx = (key.hashCode() and 0x7FFFFFFF) % AVATAR_COLORS.size
-    return AVATAR_COLORS[idx]
-}
-
 /* ----------------------------- Sharing ----------------------------- */
 
 private fun shareOne(context: Context, recording: RecordingEntity) =
@@ -842,7 +1246,6 @@ private fun shareMany(context: Context, recordings: List<RecordingEntity>) {
         val uris = ArrayList(recordings.map { rec ->
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(rec.filePath))
         })
-        // Mixed video/audio selections use a generic media type so every target app is offered.
         val allAudio = recordings.all { !it.videoAvailable }
         val mime = if (allAudio) "audio/*" else "video/*"
         val intent = if (uris.size == 1) {
