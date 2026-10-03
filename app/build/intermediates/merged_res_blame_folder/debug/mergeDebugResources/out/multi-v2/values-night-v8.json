@@ -4,7 +4,7 @@
             "outputFile": "com.autorecorder.app-mergeDebugResources-69:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\smadi\\Documents\\Automatic recorder\\AutomaticRecorder\\app\\src\\main\\res\\values-night\\themes.xml",
+                    "source": "/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/res/values-night/themes.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

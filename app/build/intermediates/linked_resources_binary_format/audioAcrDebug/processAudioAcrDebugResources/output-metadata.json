@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "LINKED_RESOURCES_BINARY_FORMAT",
+    "kind": "Directory"
+  },
+  "applicationId": "com.autorecorder.app.audioacr",
+  "variantName": "audioAcrDebug",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 1,
+      "versionName": "1.0.0-audio",
+      "outputFile": "linked-resources-binary-format-audioAcrDebug.ap_"
+    }
+  ],
+  "elementType": "File"
+}

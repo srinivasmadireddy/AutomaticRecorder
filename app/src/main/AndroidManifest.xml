@@ -2,8 +2,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Main ↔ Audio Helper IPC (same release signing key on both APKs). -->
+    <permission
+        android:name="com.autorecorder.app.permission.CONTROL_AUDIO_HELPER"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.autorecorder.app.permission.CONTROL_AUDIO_HELPER" />
+
+    <queries>
+        <package android:name="com.autorecorder.app" />
+        <package android:name="com.autorecorder.app.audioacr" />
+    </queries>
+
     <!-- Core recording permissions -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Keeps the CPU/encoder alive while recording with the screen off (Doze). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Lets the app surface the re-arm consent UI over the lock screen when a
@@ -128,6 +140,15 @@
             android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".helper.HelperRecordingCompleteReceiver"
+            android:exported="true"
+            android:permission="com.autorecorder.app.permission.CONTROL_AUDIO_HELPER">
+            <intent-filter>
+                <action android:name="com.autorecorder.app.action.HELPER_RECORDING_COMPLETE" />
             </intent-filter>
         </receiver>
 

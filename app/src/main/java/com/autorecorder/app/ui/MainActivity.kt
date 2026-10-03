@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.autorecorder.app.BuildConfig
+import com.autorecorder.app.ui.helper.HelperAppScaffold
 import com.autorecorder.app.ui.lock.LockScreen
 import com.autorecorder.app.ui.theme.AutoRecorderTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,7 +30,9 @@ class MainActivity : ComponentActivity() {
                 themeMode = settings.darkMode,
                 dynamicColor = settings.dynamicColor
             ) {
-                when (lockState) {
+                if (BuildConfig.IS_HELPER_APP) {
+                    HelperAppScaffold()
+                } else when (lockState) {
                     LockGateState.LOADING -> androidx.compose.material3.Surface(
                         modifier = androidx.compose.ui.Modifier.fillMaxSize()
                     ) {}

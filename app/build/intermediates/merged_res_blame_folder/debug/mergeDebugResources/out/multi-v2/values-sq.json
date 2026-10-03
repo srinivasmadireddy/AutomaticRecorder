@@ -4,58 +4,7 @@
             "outputFile": "com.autorecorder.app-mergeDebugResources-69:/values-sq/values-sq.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\cc8f75d27777a279def41a708a2e6851\\transformed\\core-1.13.1\\res\\values-sq\\values-sq.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,154,256,354,451,559,670,792",
-                        "endColumns": "98,101,97,96,107,110,121,100",
-                        "endOffsets": "149,251,349,446,554,665,787,888"
-                    },
-                    "to": {
-                        "startLines": "19,20,21,22,23,24,25,148",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "721,820,922,1020,1117,1225,1336,12929",
-                        "endColumns": "98,101,97,96,107,110,121,100",
-                        "endOffsets": "815,917,1015,1112,1220,1331,1453,13025"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\652cb035d50f80169709631e92eb2a61\\transformed\\media3-exoplayer-1.4.1\\res\\values-sq\\values-sq.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10",
-                        "startColumns": "4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,126,187,254,320,398,477,569,655",
-                        "endColumns": "70,60,66,65,77,78,91,85,69",
-                        "endOffsets": "121,182,249,315,393,472,564,650,720"
-                    },
-                    "to": {
-                        "startLines": "55,56,57,58,59,60,61,62,63",
-                        "startColumns": "4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "4023,4094,4155,4222,4288,4366,4445,4537,4623",
-                        "endColumns": "70,60,66,65,77,78,91,85,69",
-                        "endOffsets": "4089,4150,4217,4283,4361,4440,4532,4618,4688"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\5d50916213b3038400c64f176975a5e2\\transformed\\foundation-release\\res\\values-sq\\values-sq.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,153",
-                        "endColumns": "97,98",
-                        "endOffsets": "148,247"
-                    },
-                    "to": {
-                        "startLines": "152,153",
-                        "startColumns": "4,4",
-                        "startOffsets": "13294,13392",
-                        "endColumns": "97,98",
-                        "endOffsets": "13387,13486"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\ba5de70be2d515d5bc48b4db76c043ba\\transformed\\media3-ui-1.4.1\\res\\values-sq\\values-sq.xml",
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/ba5de70be2d515d5bc48b4db76c043ba/transformed/media3-ui-1.4.1/res/values-sq/values-sq.xml",
                     "from": {
                         "startLines": "2,11,15,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -74,7 +23,41 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\7e57e941566292784867a4e3cb7189c1\\transformed\\ui-release\\res\\values-sq\\values-sq.xml",
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/5d50916213b3038400c64f176975a5e2/transformed/foundation-release/res/values-sq/values-sq.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,153",
+                        "endColumns": "97,98",
+                        "endOffsets": "148,247"
+                    },
+                    "to": {
+                        "startLines": "152,153",
+                        "startColumns": "4,4",
+                        "startOffsets": "13294,13392",
+                        "endColumns": "97,98",
+                        "endOffsets": "13387,13486"
+                    }
+                },
+                {
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/res/values-sq/values-sq.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,154,256,354,451,559,670,792",
+                        "endColumns": "98,101,97,96,107,110,121,100",
+                        "endOffsets": "149,251,349,446,554,665,787,888"
+                    },
+                    "to": {
+                        "startLines": "19,20,21,22,23,24,25,148",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "721,820,922,1020,1117,1225,1336,12929",
+                        "endColumns": "98,101,97,96,107,110,121,100",
+                        "endOffsets": "815,917,1015,1112,1220,1331,1453,13025"
+                    }
+                },
+                {
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/7e57e941566292784867a4e3cb7189c1/transformed/ui-release/res/values-sq/values-sq.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -91,7 +74,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\da8a656387606727cea4f9ff1b2ef780\\transformed\\material3-release\\res\\values-sq\\values-sq.xml",
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/da8a656387606727cea4f9ff1b2ef780/transformed/material3-release/res/values-sq/values-sq.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -105,6 +88,23 @@
                         "startOffsets": "5936,6055,6171,6290,6408,6510,6605,6717,6855,6971,7117,7201,7301,7393,7492,7610,7734,7839,7976,8110,8254,8443,8581,8704,8828,8954,9047,9143,9268,9409,9504,9615,9724,9863,10008,10119,10218,10295,10389,10483,10603,10691,10774,10879,10965,11048,11147,11248,11343,11441,11529,11635,11735,11838,11966,12051,12165",
                         "endColumns": "118,115,118,117,101,94,111,137,115,145,83,99,91,98,117,123,104,136,133,143,188,137,122,123,125,92,95,124,140,94,110,108,138,144,110,98,76,93,93,119,87,82,104,85,82,98,100,94,97,87,105,99,102,127,84,113,106",
                         "endOffsets": "6050,6166,6285,6403,6505,6600,6712,6850,6966,7112,7196,7296,7388,7487,7605,7729,7834,7971,8105,8249,8438,8576,8699,8823,8949,9042,9138,9263,9404,9499,9610,9719,9858,10003,10114,10213,10290,10384,10478,10598,10686,10769,10874,10960,11043,11142,11243,11338,11436,11524,11630,11730,11833,11961,12046,12160,12267"
+                    }
+                },
+                {
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/res/values-sq/values-sq.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,126,187,254,320,398,477,569,655",
+                        "endColumns": "70,60,66,65,77,78,91,85,69",
+                        "endOffsets": "121,182,249,315,393,472,564,650,720"
+                    },
+                    "to": {
+                        "startLines": "55,56,57,58,59,60,61,62,63",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "4023,4094,4155,4222,4288,4366,4445,4537,4623",
+                        "endColumns": "70,60,66,65,77,78,91,85,69",
+                        "endOffsets": "4089,4150,4217,4283,4361,4440,4532,4618,4688"
                     }
                 }
             ]

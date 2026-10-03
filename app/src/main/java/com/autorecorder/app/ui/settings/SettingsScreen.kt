@@ -1,5 +1,6 @@
 package com.autorecorder.app.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -34,9 +35,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.autorecorder.app.BuildConfig
+import com.autorecorder.app.R
 import com.autorecorder.app.model.CallSource
 import com.autorecorder.app.model.RecordingResolution
 import com.autorecorder.app.repository.ThemeMode
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -47,6 +51,7 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val lockEnabled by viewModel.lockEnabled.collectAsStateWithLifecycle()
     val reLockOnBackground by viewModel.reLockOnBackground.collectAsStateWithLifecycle()
+    val helperPing by viewModel.helperPing.collectAsStateWithLifecycle()
 
     var showSetPin by remember { mutableStateOf(false) }
     var showChangePin by remember { mutableStateOf(false) }
@@ -70,30 +75,81 @@ fun SettingsScreen(
             )
             SwitchRow(
                 "Record microphone",
-                "Include the local microphone in recordings.",
+                "Include call audio when possible. On Samsung with speaker already on, the app uses plain microphone pickup while screen recording. If audio is still silent, WhatsApp may reserve the mic during capture (Cube often records audio-only or uses its Helper app).",
                 settings.recordMicrophone,
                 viewModel::setRecordMic
             )
+
+            if (!BuildConfig.IS_HELPER_APP) {
+                SectionHeader(stringResource(R.string.settings_helper_title))
+                SwitchRow(
+                    stringResource(R.string.settings_helper_use),
+                    stringResource(R.string.settings_helper_use_desc),
+                    settings.useVoipAudioHelper,
+                    viewModel::setUseVoipAudioHelper
+                )
+                val statusText = when {
+                    helperPing == null -> "Checking helper…"
+                    !helperPing!!.installed ->
+                        stringResource(R.string.settings_helper_status_missing)
+                    !helperPing!!.versionSupported ->
+                        stringResource(R.string.settings_helper_status_old, helperPing!!.versionCode)
+                    else ->
+                        stringResource(R.string.settings_helper_status_ready, helperPing!!.versionCode)
+                }
+                Text(
+                    statusText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                AssistChip(
+                    onClick = { viewModel.refreshHelperStatus() },
+                    label = { Text(stringResource(R.string.settings_helper_test)) },
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+            }
 
             SectionHeader("Sources for auto-record")
             Text(
                 "Choose which apps trigger automatic recording. Detection relies on Android's supported signals and can be unreliable for some apps.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+            val enabledCount = settings.enabledSources.count { it in CallSource.toggleable }
+            val totalCount = CallSource.toggleable.size
+            Text(
+                "$enabledCount of $totalCount enabled",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(bottom = 12.dp)
             ) {
-                CallSource.toggleable.forEach { source ->
-                    FilterChip(
-                        selected = source in settings.enabledSources,
-                        onClick = {
-                            viewModel.setSourceEnabled(source, source !in settings.enabledSources)
-                        },
-                        label = { Text(source.displayName) }
-                    )
-                }
+                AssistChip(
+                    onClick = { viewModel.selectAllSources() },
+                    label = { Text("Select all") }
+                )
+                AssistChip(
+                    onClick = { viewModel.clearAllSources() },
+                    label = { Text("Clear all") }
+                )
+                AssistChip(
+                    onClick = { viewModel.selectMessagingPreset() },
+                    label = { Text("WhatsApp & chat") }
+                )
+            }
+            CallSource.toggleable.forEach { source ->
+                val on = source in settings.enabledSources
+                SourceSwitchRow(
+                    title = source.displayName,
+                    subtitle = if (on) "Auto-record when this app calls" else "Off — won't trigger recording",
+                    checked = on,
+                    onCheckedChange = { enabled -> viewModel.setSourceEnabled(source, enabled) }
+                )
             }
 
             SectionHeader("Video quality")
@@ -321,6 +377,44 @@ private fun SwitchRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun SourceSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (checked) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (checked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outline
+                }
+            )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }

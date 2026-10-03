@@ -34,5 +34,21 @@ enum class CallSource(
 
         /** Sources that can be toggled individually in Settings (excludes MANUAL). */
         val toggleable: List<CallSource> = entries.filter { it != CallSource.MANUAL }
+
+        /** Common chat / VoIP apps (quick-select in Settings). Includes phone for mixed use. */
+        val messagingPreset: Set<CallSource> = setOf(
+            PHONE,
+            WHATSAPP,
+            WHATSAPP_BUSINESS,
+            TELEGRAM,
+            MESSENGER,
+            SIGNAL,
+            INSTAGRAM,
+            SKYPE
+        )
     }
 }
+
+/** VoIP / messenger calls (not cellular dialer, not manual capture). */
+val CallSource.isVoipApp: Boolean
+    get() = this != CallSource.PHONE && this != CallSource.MANUAL

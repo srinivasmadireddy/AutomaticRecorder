@@ -10,361 +10,364 @@
 10
 11    <!-- Core recording permissions -->
 12    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-12-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:6:5-71
-12-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:6:22-68
-13    <!-- Keeps the CPU/encoder alive while recording with the screen off (Doze). -->
-14    <uses-permission android:name="android.permission.WAKE_LOCK" />
-14-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:8:5-68
-14-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:8:22-65
-15    <!--
-16         Lets the app surface the re-arm consent UI over the lock screen when a
-17         call arrives while the projection was revoked (like an incoming call).
-18    -->
-19    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-19-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:11:5-81
-19-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:11:22-78
-20    <!--
-21         Lets the app launch the re-arm consent from the background right after the
-22         device is unlocked (auto re-arm on unlock). User-granted.
-23    -->
-24    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-24-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:14:5-78
-24-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:14:22-75
-25    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-25-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:15:5-77
-25-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:15:22-74
-26
-27    <!-- Foreground service: mediaProjection is the correct type for screen capture (API 29+). -->
-28    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-28-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:18:5-77
-28-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:18:22-74
-29    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
-29-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:19:5-94
-29-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:19:22-91
-30    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-30-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:20:5-88
-30-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:20:22-85
-31
-32    <!-- Phone-call detection (read call state). No call-audio capture. -->
-33    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-33-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:23:5-75
-33-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:23:22-72
-34    <!--
-35         Resolve a native call's number → contact name/photo/direction so the
-36         gallery shows a contact instead of a raw file name. User-granted.
-37    -->
-38    <uses-permission android:name="android.permission.READ_CALL_LOG" />
-38-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:26:5-72
-38-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:26:22-69
-39    <uses-permission android:name="android.permission.READ_CONTACTS" />
-39-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:27:5-72
-39-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:27:22-69
-40
-41    <!-- Start the recorder again after reboot if the user opted in. -->
-42    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-42-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:30:5-81
-42-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:30:22-78
-43
-44    <!--
-45         Lets the app ask to be exempt from battery optimization so the armed
-46         capture session and call detectors are not killed in the background.
-47         The user still approves this via the system dialog.
-48    -->
-49    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-49-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:35:5-95
-49-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:35:22-92
-50
-51    <!--
-52         Legacy external-storage read for pre-API29 devices only; scoped storage is used at runtime.
-53         maxSdkVersion keeps modern devices on scoped storage.
-54    -->
-55    <uses-permission
-55-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:39:5-40:38
-56        android:name="android.permission.READ_EXTERNAL_STORAGE"
-56-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:39:22-77
-57        android:maxSdkVersion="32" />
-57-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:40:9-35
-58    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-58-->[androidx.media3:media3-common:1.4.1] C:\Users\smadi\.gradle\caches\8.9\transforms\e9ee4aa914e966e5e3dfb1d9d5e746b9\transformed\media3-common-1.4.1\AndroidManifest.xml:22:5-79
-58-->[androidx.media3:media3-common:1.4.1] C:\Users\smadi\.gradle\caches\8.9\transforms\e9ee4aa914e966e5e3dfb1d9d5e746b9\transformed\media3-common-1.4.1\AndroidManifest.xml:22:22-76
-59
-60    <permission
-60-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
-61        android:name="com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-61-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
-62        android:protectionLevel="signature" />
-62-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
-63
-64    <uses-permission android:name="com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-64-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
-64-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
-65
-66    <application
-66-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:42:5-145:19
-67        android:name="com.autorecorder.app.AutoRecorderApp"
-67-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:43:9-40
-68        android:allowBackup="true"
-68-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:44:9-35
-69        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-69-->[androidx.core:core:1.13.1] C:\Users\smadi\.gradle\caches\8.9\transforms\cc8f75d27777a279def41a708a2e6851\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
-70        android:dataExtractionRules="@xml/data_extraction_rules"
-70-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:45:9-65
-71        android:debuggable="true"
-72        android:extractNativeLibs="false"
-73        android:fullBackupContent="@xml/backup_rules"
-73-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:46:9-54
-74        android:icon="@mipmap/ic_launcher"
-74-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:47:9-43
-75        android:label="@string/app_name"
-75-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:48:9-41
-76        android:roundIcon="@mipmap/ic_launcher_round"
-76-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:49:9-54
-77        android:supportsRtl="true"
-77-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:50:9-35
-78        android:testOnly="true"
-79        android:theme="@style/Theme.AutoRecorder" >
-79-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:51:9-50
-80        <activity
-80-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:54:9-62:20
-81            android:name="com.autorecorder.app.ui.MainActivity"
-81-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:55:13-44
-82            android:exported="true"
-82-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:56:13-36
-83            android:theme="@style/Theme.AutoRecorder" >
-83-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:57:13-54
-84            <intent-filter>
-84-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:58:13-61:29
-85                <action android:name="android.intent.action.MAIN" />
-85-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:59:17-69
-85-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:59:25-66
-86
-87                <category android:name="android.intent.category.LAUNCHER" />
-87-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:60:17-77
-87-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:60:27-74
-88            </intent-filter>
-89        </activity>
-90
-91        <!-- Transparent activity used only to request the MediaProjection consent token. -->
-92        <activity
-92-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:65:9-69:56
-93            android:name="com.autorecorder.app.recorder.ProjectionRequestActivity"
-93-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:66:13-63
-94            android:excludeFromRecents="true"
-94-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:68:13-46
-95            android:exported="false"
-95-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:67:13-37
-96            android:theme="@style/Theme.Transparent" />
-96-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:69:13-53
-97
-98        <!--
-99             Over-lock-screen re-arm: shows the system capture-consent dialog when a
-100             call arrives while the projection was revoked. singleTask so duplicate
-101             detections can't stack multiple instances.
-102        -->
-103        <activity
-103-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:74:9-81:57
-104            android:name="com.autorecorder.app.recorder.ProjectionRearmActivity"
-104-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:75:13-61
-105            android:excludeFromRecents="true"
-105-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:77:13-46
-106            android:exported="false"
-106-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:76:13-37
-107            android:launchMode="singleTask"
-107-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:78:13-44
-108            android:showWhenLocked="true"
-108-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:79:13-42
-109            android:theme="@style/Theme.AutoRecorder"
-109-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:81:13-54
-110            android:turnScreenOn="true" />
-110-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:80:13-40
-111
-112        <!-- Foreground service that owns the MediaProjection + MediaRecorder lifecycle. -->
-113        <service
-113-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:84:9-87:74
-114            android:name="com.autorecorder.app.service.RecordingService"
-114-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:85:13-53
-115            android:exported="false"
-115-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:86:13-37
-116            android:foregroundServiceType="mediaProjection|microphone" />
-116-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:87:13-71
-117
-118        <!-- Optional: user-enabled notification access for detecting VoIP app calls. -->
-119        <service
-119-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:90:9-98:19
-120            android:name="com.autorecorder.app.detection.CallNotificationListener"
-120-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:91:13-63
-121            android:exported="false"
-121-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:92:13-37
-122            android:label="@string/notification_listener_label"
-122-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:93:13-64
-123            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
-123-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:94:13-87
-124            <intent-filter>
-124-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:95:13-97:29
-125                <action android:name="android.service.notification.NotificationListenerService" />
-125-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:96:17-99
-125-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:96:25-96
-126            </intent-filter>
-127        </service>
-128
-129        <!-- Optional: user-enabled accessibility service for more reliable call-state detection. -->
-130        <service
-130-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:101:9-112:19
-131            android:name="com.autorecorder.app.detection.CallAccessibilityService"
-131-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:102:13-63
-132            android:exported="false"
-132-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:103:13-37
-133            android:label="@string/accessibility_label"
-133-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:104:13-56
-134            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
-134-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:105:13-79
-135            <intent-filter>
-135-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:106:13-108:29
-136                <action android:name="android.accessibilityservice.AccessibilityService" />
-136-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:107:17-92
-136-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:107:25-89
-137            </intent-filter>
-138
-139            <meta-data
-139-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:109:13-111:72
-140                android:name="android.accessibilityservice"
-140-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:110:17-60
-141                android:resource="@xml/accessibility_service_config" />
-141-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:111:17-69
-142        </service>
-143
-144        <!-- Native phone-call state detector. READ_PHONE_STATE only; no call audio. -->
-145        <receiver
-145-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:115:9-122:20
-146            android:name="com.autorecorder.app.detection.PhoneStateReceiver"
-146-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:116:13-57
-147            android:enabled="true"
-147-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:118:13-35
-148            android:exported="true" >
-148-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:117:13-36
-149            <intent-filter>
-149-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:119:13-121:29
-150                <action android:name="android.intent.action.PHONE_STATE" />
-150-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:120:17-76
-150-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:120:25-73
-151            </intent-filter>
-152        </receiver>
-153
-154        <!-- Re-arm auto-record after device reboot (only acts if the user enabled it). -->
-155        <receiver
-155-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:125:9-132:20
-156            android:name="com.autorecorder.app.detection.BootReceiver"
-156-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:126:13-51
-157            android:enabled="true"
-157-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:128:13-35
-158            android:exported="true" >
-158-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:127:13-36
-159            <intent-filter>
-159-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:129:13-131:29
-160                <action android:name="android.intent.action.BOOT_COMPLETED" />
-160-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:130:17-79
-160-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:130:25-76
-161            </intent-filter>
-162        </receiver>
-163
-164        <!-- FileProvider so recordings can be shared without exposing raw file paths. -->
-165        <provider
-166            android:name="androidx.core.content.FileProvider"
-166-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:136:13-62
-167            android:authorities="com.autorecorder.app.fileprovider"
-167-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:137:13-64
-168            android:exported="false"
-168-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:138:13-37
-169            android:grantUriPermissions="true" >
-169-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:139:13-47
-170            <meta-data
-170-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:140:13-142:54
-171                android:name="android.support.FILE_PROVIDER_PATHS"
-171-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:141:17-67
-172                android:resource="@xml/file_paths" />
-172-->C:\Users\smadi\Documents\Automatic recorder\AutomaticRecorder\app\src\main\AndroidManifest.xml:142:17-51
-173        </provider>
-174        <provider
-174-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
-175            android:name="androidx.startup.InitializationProvider"
-175-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
-176            android:authorities="com.autorecorder.app.androidx-startup"
-176-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
-177            android:exported="false" >
-177-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
-178            <meta-data
-178-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
-179                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-179-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
-180                android:value="androidx.startup" />
-180-->[androidx.emoji2:emoji2:1.3.0] C:\Users\smadi\.gradle\caches\8.9\transforms\fa41941b22e3cfa910ac8ad7a8c58c39\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
-181            <meta-data
-181-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\smadi\.gradle\caches\8.9\transforms\e0e79764d88618b0046022c69d2a2f69\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:29:13-31:52
-182                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-182-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\smadi\.gradle\caches\8.9\transforms\e0e79764d88618b0046022c69d2a2f69\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:30:17-78
-183                android:value="androidx.startup" />
-183-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\smadi\.gradle\caches\8.9\transforms\e0e79764d88618b0046022c69d2a2f69\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:31:17-49
-184            <meta-data
-184-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
-185                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-185-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
-186                android:value="androidx.startup" />
-186-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
-187        </provider>
-188
-189        <activity
-189-->[androidx.compose.ui:ui-tooling-android:1.7.3] C:\Users\smadi\.gradle\caches\8.9\transforms\08ba5ff34793958e858a828feb13beaf\transformed\ui-tooling-release\AndroidManifest.xml:23:9-25:39
-190            android:name="androidx.compose.ui.tooling.PreviewActivity"
-190-->[androidx.compose.ui:ui-tooling-android:1.7.3] C:\Users\smadi\.gradle\caches\8.9\transforms\08ba5ff34793958e858a828feb13beaf\transformed\ui-tooling-release\AndroidManifest.xml:24:13-71
-191            android:exported="true" />
-191-->[androidx.compose.ui:ui-tooling-android:1.7.3] C:\Users\smadi\.gradle\caches\8.9\transforms\08ba5ff34793958e858a828feb13beaf\transformed\ui-tooling-release\AndroidManifest.xml:25:13-36
-192
-193        <service
-193-->[androidx.room:room-runtime:2.6.1] C:\Users\smadi\.gradle\caches\8.9\transforms\d4f43f3ad4ab4f76e20da45b1638be6d\transformed\room-runtime-2.6.1\AndroidManifest.xml:24:9-28:63
-194            android:name="androidx.room.MultiInstanceInvalidationService"
-194-->[androidx.room:room-runtime:2.6.1] C:\Users\smadi\.gradle\caches\8.9\transforms\d4f43f3ad4ab4f76e20da45b1638be6d\transformed\room-runtime-2.6.1\AndroidManifest.xml:25:13-74
-195            android:directBootAware="true"
-195-->[androidx.room:room-runtime:2.6.1] C:\Users\smadi\.gradle\caches\8.9\transforms\d4f43f3ad4ab4f76e20da45b1638be6d\transformed\room-runtime-2.6.1\AndroidManifest.xml:26:13-43
-196            android:exported="false" />
-196-->[androidx.room:room-runtime:2.6.1] C:\Users\smadi\.gradle\caches\8.9\transforms\d4f43f3ad4ab4f76e20da45b1638be6d\transformed\room-runtime-2.6.1\AndroidManifest.xml:27:13-37
-197
-198        <receiver
-198-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
-199            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-199-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
-200            android:directBootAware="false"
-200-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
-201            android:enabled="true"
-201-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
-202            android:exported="true"
-202-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
-203            android:permission="android.permission.DUMP" >
-203-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
-204            <intent-filter>
-204-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
-205                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-205-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
-205-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
-206            </intent-filter>
-207            <intent-filter>
-207-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
-208                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-208-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
-208-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
-209            </intent-filter>
-210            <intent-filter>
-210-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
-211                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-211-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
-211-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
-212            </intent-filter>
-213            <intent-filter>
-213-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
-214                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-214-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
-214-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\smadi\.gradle\caches\8.9\transforms\ca872d23e5aee3e64fb5e2341e91b307\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
-215            </intent-filter>
-216        </receiver>
-217    </application>
-218
-219</manifest>
+12-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:6:5-71
+12-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:6:22-68
+13    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+13-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:7:5-80
+13-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:7:22-77
+14    <!-- Keeps the CPU/encoder alive while recording with the screen off (Doze). -->
+15    <uses-permission android:name="android.permission.WAKE_LOCK" />
+15-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:9:5-68
+15-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:9:22-65
+16    <!--
+17         Lets the app surface the re-arm consent UI over the lock screen when a
+18         call arrives while the projection was revoked (like an incoming call).
+19    -->
+20    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+20-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:12:5-81
+20-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:12:22-78
+21    <!--
+22         Lets the app launch the re-arm consent from the background right after the
+23         device is unlocked (auto re-arm on unlock). User-granted.
+24    -->
+25    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+25-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:15:5-78
+25-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:15:22-75
+26    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+26-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:16:5-77
+26-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:16:22-74
+27
+28    <!-- Foreground service: mediaProjection is the correct type for screen capture (API 29+). -->
+29    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+29-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:19:5-77
+29-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:19:22-74
+30    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+30-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:20:5-94
+30-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:20:22-91
+31    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+31-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:21:5-88
+31-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:21:22-85
+32
+33    <!-- Phone-call detection (read call state). No call-audio capture. -->
+34    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+34-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:24:5-75
+34-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:24:22-72
+35    <!--
+36         Resolve a native call's number → contact name/photo/direction so the
+37         gallery shows a contact instead of a raw file name. User-granted.
+38    -->
+39    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+39-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:27:5-72
+39-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:27:22-69
+40    <uses-permission android:name="android.permission.READ_CONTACTS" />
+40-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:28:5-72
+40-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:28:22-69
+41
+42    <!-- Start the recorder again after reboot if the user opted in. -->
+43    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+43-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:31:5-81
+43-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:31:22-78
+44
+45    <!--
+46         Lets the app ask to be exempt from battery optimization so the armed
+47         capture session and call detectors are not killed in the background.
+48         The user still approves this via the system dialog.
+49    -->
+50    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+50-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:36:5-95
+50-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:36:22-92
+51
+52    <!--
+53         Legacy external-storage read for pre-API29 devices only; scoped storage is used at runtime.
+54         maxSdkVersion keeps modern devices on scoped storage.
+55    -->
+56    <uses-permission
+56-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:40:5-41:38
+57        android:name="android.permission.READ_EXTERNAL_STORAGE"
+57-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:40:22-77
+58        android:maxSdkVersion="32" />
+58-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:41:9-35
+59    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+59-->[androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:22:5-79
+59-->[androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:22:22-76
+60
+61    <permission
+61-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+62        android:name="com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+62-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+63        android:protectionLevel="signature" />
+63-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+64
+65    <uses-permission android:name="com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+65-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+65-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+66
+67    <application
+67-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:43:5-146:19
+68        android:name="com.autorecorder.app.AutoRecorderApp"
+68-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:44:9-40
+69        android:allowBackup="true"
+69-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:45:9-35
+70        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+70-->[androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+71        android:dataExtractionRules="@xml/data_extraction_rules"
+71-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:46:9-65
+72        android:debuggable="true"
+73        android:extractNativeLibs="false"
+74        android:fullBackupContent="@xml/backup_rules"
+74-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:47:9-54
+75        android:icon="@mipmap/ic_launcher"
+75-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:48:9-43
+76        android:label="@string/app_name"
+76-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:49:9-41
+77        android:roundIcon="@mipmap/ic_launcher_round"
+77-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:50:9-54
+78        android:supportsRtl="true"
+78-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:51:9-35
+79        android:testOnly="true"
+80        android:theme="@style/Theme.AutoRecorder" >
+80-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:52:9-50
+81        <activity
+81-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:55:9-63:20
+82            android:name="com.autorecorder.app.ui.MainActivity"
+82-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:56:13-44
+83            android:exported="true"
+83-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:57:13-36
+84            android:theme="@style/Theme.AutoRecorder" >
+84-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:58:13-54
+85            <intent-filter>
+85-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:59:13-62:29
+86                <action android:name="android.intent.action.MAIN" />
+86-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:60:17-69
+86-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:60:25-66
+87
+88                <category android:name="android.intent.category.LAUNCHER" />
+88-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:61:17-77
+88-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:61:27-74
+89            </intent-filter>
+90        </activity>
+91
+92        <!-- Transparent activity used only to request the MediaProjection consent token. -->
+93        <activity
+93-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:66:9-70:56
+94            android:name="com.autorecorder.app.recorder.ProjectionRequestActivity"
+94-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:67:13-63
+95            android:excludeFromRecents="true"
+95-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:69:13-46
+96            android:exported="false"
+96-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:68:13-37
+97            android:theme="@style/Theme.Transparent" />
+97-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:70:13-53
+98
+99        <!--
+100             Over-lock-screen re-arm: shows the system capture-consent dialog when a
+101             call arrives while the projection was revoked. singleTask so duplicate
+102             detections can't stack multiple instances.
+103        -->
+104        <activity
+104-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:75:9-82:57
+105            android:name="com.autorecorder.app.recorder.ProjectionRearmActivity"
+105-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:76:13-61
+106            android:excludeFromRecents="true"
+106-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:78:13-46
+107            android:exported="false"
+107-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:77:13-37
+108            android:launchMode="singleTask"
+108-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:79:13-44
+109            android:showWhenLocked="true"
+109-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:80:13-42
+110            android:theme="@style/Theme.AutoRecorder"
+110-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:82:13-54
+111            android:turnScreenOn="true" />
+111-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:81:13-40
+112
+113        <!-- Foreground service that owns the MediaProjection + MediaRecorder lifecycle. -->
+114        <service
+114-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:85:9-88:74
+115            android:name="com.autorecorder.app.service.RecordingService"
+115-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:86:13-53
+116            android:exported="false"
+116-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:87:13-37
+117            android:foregroundServiceType="mediaProjection|microphone" />
+117-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:88:13-71
+118
+119        <!-- Optional: user-enabled notification access for detecting VoIP app calls. -->
+120        <service
+120-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:91:9-99:19
+121            android:name="com.autorecorder.app.detection.CallNotificationListener"
+121-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:92:13-63
+122            android:exported="false"
+122-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:93:13-37
+123            android:label="@string/notification_listener_label"
+123-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:94:13-64
+124            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+124-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:95:13-87
+125            <intent-filter>
+125-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:96:13-98:29
+126                <action android:name="android.service.notification.NotificationListenerService" />
+126-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:97:17-99
+126-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:97:25-96
+127            </intent-filter>
+128        </service>
+129
+130        <!-- Optional: user-enabled accessibility service for more reliable call-state detection. -->
+131        <service
+131-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:102:9-113:19
+132            android:name="com.autorecorder.app.detection.CallAccessibilityService"
+132-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:103:13-63
+133            android:exported="false"
+133-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:104:13-37
+134            android:label="@string/accessibility_label"
+134-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:105:13-56
+135            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+135-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:106:13-79
+136            <intent-filter>
+136-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:107:13-109:29
+137                <action android:name="android.accessibilityservice.AccessibilityService" />
+137-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:108:17-92
+137-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:108:25-89
+138            </intent-filter>
+139
+140            <meta-data
+140-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:110:13-112:72
+141                android:name="android.accessibilityservice"
+141-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:111:17-60
+142                android:resource="@xml/accessibility_service_config" />
+142-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:112:17-69
+143        </service>
+144
+145        <!-- Native phone-call state detector. READ_PHONE_STATE only; no call audio. -->
+146        <receiver
+146-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:116:9-123:20
+147            android:name="com.autorecorder.app.detection.PhoneStateReceiver"
+147-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:117:13-57
+148            android:enabled="true"
+148-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:119:13-35
+149            android:exported="true" >
+149-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:118:13-36
+150            <intent-filter>
+150-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:120:13-122:29
+151                <action android:name="android.intent.action.PHONE_STATE" />
+151-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:121:17-76
+151-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:121:25-73
+152            </intent-filter>
+153        </receiver>
+154
+155        <!-- Re-arm auto-record after device reboot (only acts if the user enabled it). -->
+156        <receiver
+156-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:126:9-133:20
+157            android:name="com.autorecorder.app.detection.BootReceiver"
+157-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:127:13-51
+158            android:enabled="true"
+158-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:129:13-35
+159            android:exported="true" >
+159-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:128:13-36
+160            <intent-filter>
+160-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:130:13-132:29
+161                <action android:name="android.intent.action.BOOT_COMPLETED" />
+161-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:131:17-79
+161-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:131:25-76
+162            </intent-filter>
+163        </receiver>
+164
+165        <!-- FileProvider so recordings can be shared without exposing raw file paths. -->
+166        <provider
+167            android:name="androidx.core.content.FileProvider"
+167-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:137:13-62
+168            android:authorities="com.autorecorder.app.fileprovider"
+168-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:138:13-64
+169            android:exported="false"
+169-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:139:13-37
+170            android:grantUriPermissions="true" >
+170-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:140:13-47
+171            <meta-data
+171-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:141:13-143:54
+172                android:name="android.support.FILE_PROVIDER_PATHS"
+172-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:142:17-67
+173                android:resource="@xml/file_paths" />
+173-->/Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:143:17-51
+174        </provider>
+175        <provider
+175-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+176            android:name="androidx.startup.InitializationProvider"
+176-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+177            android:authorities="com.autorecorder.app.androidx-startup"
+177-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+178            android:exported="false" >
+178-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+179            <meta-data
+179-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+180                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+180-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+181                android:value="androidx.startup" />
+181-->[androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+182            <meta-data
+182-->[androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:29:13-31:52
+183                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+183-->[androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:30:17-78
+184                android:value="androidx.startup" />
+184-->[androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:31:17-49
+185            <meta-data
+185-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+186                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+186-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+187                android:value="androidx.startup" />
+187-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+188        </provider>
+189
+190        <activity
+190-->[androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+191            android:name="androidx.compose.ui.tooling.PreviewActivity"
+191-->[androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+192            android:exported="true" />
+192-->[androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+193
+194        <service
+194-->[androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+195            android:name="androidx.room.MultiInstanceInvalidationService"
+195-->[androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+196            android:directBootAware="true"
+196-->[androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+197            android:exported="false" />
+197-->[androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+198
+199        <receiver
+199-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+200            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+200-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+201            android:directBootAware="false"
+201-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+202            android:enabled="true"
+202-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+203            android:exported="true"
+203-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+204            android:permission="android.permission.DUMP" >
+204-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+205            <intent-filter>
+205-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+206                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+206-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+206-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+207            </intent-filter>
+208            <intent-filter>
+208-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+209                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+209-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+209-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+210            </intent-filter>
+211            <intent-filter>
+211-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+212                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+212-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+212-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+213            </intent-filter>
+214            <intent-filter>
+214-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+215                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+215-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+215-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+216            </intent-filter>
+217        </receiver>
+218    </application>
+219
+220</manifest>

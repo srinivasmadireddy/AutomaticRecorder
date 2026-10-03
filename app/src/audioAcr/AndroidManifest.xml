@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <service
+            android:name=".helper.AudioHelperControlService"
+            android:exported="true"
+            android:foregroundServiceType="microphone"
+            android:permission="com.autorecorder.app.permission.CONTROL_AUDIO_HELPER" />
+
+        <!-- Helper does not record native phone calls; main app handles those. -->
+        <receiver
+            android:name=".detection.PhoneStateReceiver"
+            android:enabled="false"
+            tools:node="merge"
+            tools:replace="android:enabled" />
+    </application>
+</manifest>

@@ -21,4 +21,48 @@
     <string name="notification_listener_label">Auto Recorder call detection</string>
     <string name="accessibility_label">Auto Recorder call detection (accessibility)</string>
     <string name="accessibility_description">Detects when a supported calling app shows its call screen so recording can start. Used only for call detection; does not read message content or automate the UI.</string>
+
+    <string name="settings_helper_title">VoIP audio helper</string>
+    <string name="settings_helper_use">Use Audio Helper for WhatsApp &amp; chat calls</string>
+    <string name="settings_helper_use_desc">Records clear call audio without screen capture (recommended on Samsung). Install the separate Audio Helper APK and keep both apps signed from the same build.</string>
+    <string name="settings_helper_status_ready">Helper installed (v%1$d) — linked</string>
+    <string name="settings_helper_status_missing">Helper not installed — VoIP will use screen recording (audio may be silent)</string>
+    <string name="settings_helper_status_old">Helper too old (v%1$d) — update the Audio Helper APK</string>
+    <string name="settings_helper_passive">Defer to main app when Auto Recorder is installed</string>
+    <string name="settings_helper_passive_desc">Avoids duplicate recordings. Turn off to use this app alone for VoIP audio.</string>
+    <string name="settings_helper_test">Test helper connection</string>
+
+    <string name="helper_app_title">Audio Helper</string>
+    <string name="helper_tagline">Companion for Auto Recorder. Captures WhatsApp and chat call audio when the main app asks — recordings appear in Auto Recorder\'s gallery.</string>
+    <string name="helper_nav_setup">Setup</string>
+    <string name="helper_nav_permissions">Permissions</string>
+    <string name="helper_status_ready">Ready for Auto Recorder</string>
+    <string name="helper_status_setup">Finish setup</string>
+    <string name="helper_status_standalone">Standalone mode</string>
+    <string name="helper_status_recording">Recording</string>
+    <string name="helper_status_recording_detail">Capturing %1$s audio</string>
+    <string name="helper_status_ready_detail">Leave this app installed and enabled. Control auto-record and view recordings in Auto Recorder.</string>
+    <string name="helper_open_main">Open Auto Recorder</string>
+    <string name="helper_main_missing">Install Auto Recorder from the Play Store (or your APK) to use linked mode.</string>
+    <string name="helper_permissions_heading">Required access</string>
+    <string name="helper_permissions_subtitle">Grant the following permissions for Audio Helper to work properly.</string>
+    <string name="helper_perm_mic">Microphone</string>
+    <string name="helper_perm_mic_desc">Needed to capture call audio</string>
+    <string name="helper_perm_notifications">Notifications</string>
+    <string name="helper_perm_notifications_desc">Required to detect app events</string>
+    <string name="helper_perm_notif_listener">Notification access</string>
+    <string name="helper_perm_notif_listener_desc">Required for call detection</string>
+    <string name="helper_review_permissions">Review permissions</string>
+    <string name="helper_passive_short_desc">Recommended: only record when Auto Recorder starts a chat call (avoids duplicates).</string>
+    <string name="helper_standalone_title">Without Auto Recorder</string>
+    <string name="helper_standalone_desc">Advanced: record chat calls on this app alone. Recordings stay on this device — use the main app for a single gallery.</string>
+    <string name="helper_standalone_toggle">Standalone VoIP auto-record</string>
+
+    <string name="helper_permissions_screen_title">Permissions</string>
+    <string name="helper_permissions_intro">This companion app only needs microphone access and call detection. Open Auto Recorder for gallery, phone video, and settings.</string>
+    <string name="helper_grant_all_title">Grant all (mic, notifications, phone)</string>
+    <string name="helper_grant_all_done">Core permissions granted</string>
+    <string name="helper_grant_all_subtitle">Allows Audio Helper to work properly.</string>
+    <string name="helper_grant_all_footnote">\"Grant all\" covers the standard permissions in one prompt. Notification access and accessibility must still be switched on from their system screen — that\'s an Android rule no app can skip.</string>
+    <string name="helper_grant_button">Grant</string>
 </resources>

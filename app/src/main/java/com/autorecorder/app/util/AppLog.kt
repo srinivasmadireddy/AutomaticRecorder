@@ -40,6 +40,10 @@ object AppLog {
     fun d(tag: String, message: String) = log(Level.DEBUG, tag, message)
     fun i(tag: String, message: String) = log(Level.INFO, tag, message)
     fun w(tag: String, message: String) = log(Level.WARN, tag, message)
+    fun w(tag: String, message: String, throwable: Throwable?) {
+        val full = if (throwable != null) "$message :: ${throwable.stackTraceToString()}" else message
+        log(Level.WARN, tag, full)
+    }
     fun e(tag: String, message: String, throwable: Throwable? = null) {
         val full = if (throwable != null) "$message :: ${throwable.stackTraceToString()}" else message
         log(Level.ERROR, tag, full)

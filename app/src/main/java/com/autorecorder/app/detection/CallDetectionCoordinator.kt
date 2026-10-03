@@ -2,15 +2,21 @@ package com.autorecorder.app.detection
 
 import android.content.Context
 import com.autorecorder.app.model.CallSource
+import com.autorecorder.app.model.isVoipApp
 import com.autorecorder.app.recorder.PendingRecording
 import com.autorecorder.app.repository.RecordingRepository
 import com.autorecorder.app.repository.SettingsRepository
+import com.autorecorder.app.BuildConfig
+import com.autorecorder.app.helper.DelegatedRecordingSession
+import com.autorecorder.app.helper.VoipHelperPolicy
 import com.autorecorder.app.service.RecordingService
 import com.autorecorder.app.util.AppLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -48,6 +54,17 @@ class CallDetectionCoordinator @Inject constructor(
 
     private var state = CallState.IDLE
     private var callSource: CallSource? = null
+    /** True between OFFHOOK (phone) and deferred record start — VoIP may still arrive. */
+    private var awaitingVoipAfterOffhook = false
+    private var deferredPhoneRecording: Job? = null
+    /** End delegated VoIP after call notification disappears (telephony IDLE can lag). */
+    private var delegatedEndAfterSignalLost: Job? = null
+
+    /** Samsung often reports PHONE OFFHOOK before WhatsApp posts its notification. */
+    private companion object {
+        const val VOIP_OVER_PHONE_DEFER_MS = 1_800L
+        const val DELEGATED_END_AFTER_NOTIFICATION_REMOVED_MS = 2_500L
+    }
 
     // ---- Detector entry points -------------------------------------------------
 
@@ -58,8 +75,12 @@ class CallDetectionCoordinator @Inject constructor(
     fun onVoipIncoming(source: CallSource, callerName: String? = null) =
         scope.launch { mutex.withLock { handleIncoming(source, callerName) } }
 
-    /** Notification removed / accessibility navigated away — a FALSE end event. */
+    /** Accessibility navigated away from call UI — usually a FALSE end event. */
     fun onVoipSignalLost(source: CallSource) = scope.launch { mutex.withLock { handleSignalLost(source) } }
+
+    /** Ongoing-call notification removed — may end helper-delegated capture (debounced). */
+    fun onVoipNotificationRemoved(source: CallSource) =
+        scope.launch { mutex.withLock { handleNotificationRemoved(source) } }
 
     /** PhoneStateReceiver RINGING — informational only (does not start/stop). */
     fun onPhoneRinging() = scope.launch { mutex.withLock { AppLog.d("CallSM", "Phone RINGING (state=$state)") } }
@@ -74,6 +95,13 @@ class CallDetectionCoordinator @Inject constructor(
 
     private suspend fun handleIncoming(source: CallSource, callerName: String?) {
         if (!isEligible(source)) return
+
+        // Telephony OFFHOOK can arrive before the VoIP notification (common on Samsung).
+        if (state == CallState.CONNECTED && callSource == CallSource.PHONE && source.isVoipApp) {
+            if (takeVoipOverPhoneTelephony(source, callerName)) return
+        }
+
+        cancelDelegatedEndAfterSignalLost()
         if (state == CallState.RINGING || state == CallState.CONNECTED) {
             AppLog.d("CallSM", "Incoming ignored; already handling a call (state=$state)")
             return
@@ -95,6 +123,42 @@ class CallDetectionCoordinator @Inject constructor(
         }
     }
 
+    private fun handleNotificationRemoved(source: CallSource) {
+        if (state == CallState.RINGING || state == CallState.CONNECTED) {
+            if (
+                !BuildConfig.IS_HELPER_APP &&
+                DelegatedRecordingSession.active &&
+                callSource == source
+            ) {
+                scheduleDelegatedEndAfterNotificationRemoved(source)
+                return
+            }
+            AppLog.w("CallSM", "IGNORE_FALSE_END_EVENT (notification removed ${source.displayName}, state=$state)")
+        } else {
+            AppLog.d("CallSM", "Notification removed ignored (no active call, state=$state)")
+        }
+    }
+
+    private fun scheduleDelegatedEndAfterNotificationRemoved(source: CallSource) {
+        delegatedEndAfterSignalLost?.cancel()
+        delegatedEndAfterSignalLost = scope.launch {
+            delay(DELEGATED_END_AFTER_NOTIFICATION_REMOVED_MS)
+            mutex.withLock {
+                delegatedEndAfterSignalLost = null
+                if (state != CallState.CONNECTED && state != CallState.RINGING) return@withLock
+                if (callSource != source) return@withLock
+                if (!DelegatedRecordingSession.active) return@withLock
+                AppLog.i("CallSM", "CALL_STATE_ENDED (${source.displayName}, delegated notification removed)")
+                handleIdle()
+            }
+        }
+    }
+
+    private fun cancelDelegatedEndAfterSignalLost() {
+        delegatedEndAfterSignalLost?.cancel()
+        delegatedEndAfterSignalLost = null
+    }
+
     private suspend fun handleOffhook() {
         when (state) {
             CallState.RINGING -> {
@@ -107,19 +171,36 @@ class CallDetectionCoordinator @Inject constructor(
                 AppLog.d("CallSM", "OFFHOOK ignored; already connected")
             }
             CallState.IDLE, CallState.ENDED -> {
-                // Native phone call answered with no prior VoIP incoming — start now.
                 if (!isEligible(CallSource.PHONE)) return
+                cancelDeferredPhoneRecording()
                 state = CallState.CONNECTED
                 callSource = CallSource.PHONE
                 ActiveCall.begin(CallSource.PHONE, null)
-                AppLog.i("CallSM", "CALL_STATE_CONNECTED (Phone, direct)")
-                recordingRepository.logActivity("CALL_STATE_CONNECTED", "Phone call connected")
-                startRecordingFlow(CallSource.PHONE)
+                awaitingVoipAfterOffhook = true
+                AppLog.i(
+                    "CallSM",
+                    "CALL_STATE_CONNECTED (Phone, direct) — deferring record ${VOIP_OVER_PHONE_DEFER_MS}ms for VoIP race"
+                )
+                recordingRepository.logActivity("CALL_STATE_CONNECTED", "Phone OFFHOOK; waiting for VoIP signal")
+                deferredPhoneRecording = scope.launch {
+                    delay(VOIP_OVER_PHONE_DEFER_MS)
+                    mutex.withLock {
+                        deferredPhoneRecording = null
+                        if (!awaitingVoipAfterOffhook) return@withLock
+                        if (state != CallState.CONNECTED || callSource != CallSource.PHONE) return@withLock
+                        awaitingVoipAfterOffhook = false
+                        AppLog.i("CallSM", "Deferred phone record start (no VoIP notification)")
+                        startRecordingFlow(CallSource.PHONE)
+                    }
+                }
             }
         }
     }
 
     private suspend fun handleIdle() {
+        cancelDeferredPhoneRecording()
+        cancelDelegatedEndAfterSignalLost()
+        awaitingVoipAfterOffhook = false
         if (state == CallState.IDLE) return
         val ended = callSource
         AppLog.i("CallSM", "CALL_STATE_ENDED (${ended?.displayName})")
@@ -152,7 +233,51 @@ class CallDetectionCoordinator @Inject constructor(
      *    mic-only audio recording instead so the call is never lost. This is the
      *    automatic video → audio fallback: no user interaction required.
      */
+    private fun cancelDeferredPhoneRecording() {
+        deferredPhoneRecording?.cancel()
+        deferredPhoneRecording = null
+    }
+
+    /**
+     * VoIP notification arrived while telephony still looks like a phone call.
+     * Cancel the deferred phone start and drop any mistaken screen/mic capture.
+     */
+    private suspend fun takeVoipOverPhoneTelephony(source: CallSource, callerName: String?): Boolean {
+        cancelDeferredPhoneRecording()
+        awaitingVoipAfterOffhook = false
+        callSource = source
+        ActiveCall.begin(source, callerName)
+        val label = "${source.displayName}${callerName?.let { " · $it" } ?: ""}"
+        AppLog.i("CallSM", "VoIP took over phone telephony ($label)")
+        recordingRepository.logActivity("CALL_VOIP_OVER_PHONE", label)
+        RecordingService.discardMisclassifiedPhoneCapture(context)
+        startRecordingFlow(source)
+        return true
+    }
+
     private suspend fun startRecordingFlow(source: CallSource) {
+        awaitingVoipAfterOffhook = false
+        cancelDeferredPhoneRecording()
+        if (BuildConfig.IS_HELPER_APP && source == CallSource.PHONE) {
+            AppLog.d("CallSM", "Phone call ignored on Audio Helper")
+            return
+        }
+        val settings = settingsRepository.settings.first()
+        if (VoipHelperPolicy.shouldDelegateVoipToHelper(context, settings, source)) {
+            recordingRepository.logActivity(
+                "HELPER_START",
+                if (RecordingService.isArmed) {
+                    "Delegating ${source.displayName} audio to Helper + screen on main"
+                } else {
+                    "Delegating ${source.displayName} to Audio Helper (audio only; not armed)"
+                }
+            )
+            if (RecordingService.startDelegatedVoip(context, source)) {
+                return
+            }
+            AppLog.w("CallSM", "Helper delegate failed; falling back to local recording path")
+            recordingRepository.logActivity("HELPER_START_FAILED", "Audio Helper unavailable; using local path")
+        }
         val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
         val locked = keyguard.isKeyguardLocked
         if (RecordingService.isArmed) {
@@ -176,6 +301,10 @@ class CallDetectionCoordinator @Inject constructor(
         }
         if (source !in settings.enabledSources) {
             AppLog.d("CallSM", "Source ${source.displayName} not enabled for auto-record")
+            return false
+        }
+        if (VoipHelperPolicy.shouldSkipLocalVoipAutoRecord(context, settings, source)) {
+            AppLog.d("CallSM", "VoIP (${source.displayName}) skipped locally; main app orchestrates helper")
             return false
         }
         return true

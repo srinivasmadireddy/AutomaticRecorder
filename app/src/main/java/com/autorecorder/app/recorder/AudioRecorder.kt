@@ -48,8 +48,8 @@ class AudioRecorder(private val context: Context) {
     fun currentFile(): File? = outputFile
 
     /**
-     * Start recording to [output]. Tries VOICE_COMMUNICATION first (tuned for
-     * calls), then falls back to the plain MIC source. Returns true on success.
+     * Start recording to [output]. Tries MIC first, then VOICE_COMMUNICATION.
+     * Returns true on success.
      * Runs entirely on Dispatchers.IO.
      */
     suspend fun start(output: File): Boolean = opMutex.withLock {
@@ -58,8 +58,11 @@ class AudioRecorder(private val context: Context) {
                 AppLog.w("AudioRecorder", "start ignored; already recording")
                 return@withContext true
             }
-            // Prefer VOICE_COMMUNICATION; some devices reject it, so fall back to MIC.
-            for (source in intArrayOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC)) {
+            for (source in intArrayOf(
+                    MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                    MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+                    MediaRecorder.AudioSource.MIC
+                )) {
                 if (tryStart(output, source)) {
                     outputFile = output
                     startedAtMillis = System.currentTimeMillis()

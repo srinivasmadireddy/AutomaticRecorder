@@ -10,8 +10,12 @@ import com.autorecorder.app.repository.ThemeMode
 import com.autorecorder.app.recorder.ProjectionRequestActivity
 import com.autorecorder.app.security.LockGate
 import com.autorecorder.app.security.SecurityRepository
+import com.autorecorder.app.helper.AudioHelperClient
+import com.autorecorder.app.helper.HelperPingResult
 import com.autorecorder.app.service.RecordingService
 import com.autorecorder.app.util.AppLog
+import com.autorecorder.app.BuildConfig
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,6 +43,15 @@ class SettingsViewModel @Inject constructor(
     val reLockOnBackground: StateFlow<Boolean> = securityRepository.reLockOnBackground.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), false
     )
+
+    private val _helperPing = MutableStateFlow<HelperPingResult?>(null)
+    val helperPing: StateFlow<HelperPingResult?> = _helperPing
+
+    init {
+        if (!BuildConfig.IS_HELPER_APP) {
+            refreshHelperStatus()
+        }
+    }
 
     /** Set a new PIN and enable the lock. Keeps the app unlocked for this session. */
     fun setPin(pin: String) = launch {
@@ -77,8 +90,26 @@ class SettingsViewModel @Inject constructor(
         }
     }
     fun setRecordMic(enabled: Boolean) = launch { settingsRepository.setRecordMic(enabled) }
+    fun setUseVoipAudioHelper(enabled: Boolean) = launch { settingsRepository.setUseVoipAudioHelper(enabled) }
+    fun setHelperPassiveWhenMainInstalled(enabled: Boolean) =
+        launch { settingsRepository.setHelperPassiveWhenMainInstalled(enabled) }
+
+    fun refreshHelperStatus() = launch {
+        _helperPing.value = AudioHelperClient.pingHelper(context)
+    }
     fun setSourceEnabled(source: CallSource, enabled: Boolean) =
         launch { settingsRepository.setSourceEnabled(source, enabled) }
+
+    fun setEnabledSources(sources: Set<CallSource>) =
+        launch { settingsRepository.setEnabledSources(sources) }
+
+    fun selectAllSources() =
+        launch { settingsRepository.setEnabledSources(CallSource.toggleable.toSet()) }
+
+    fun clearAllSources() = launch { settingsRepository.setEnabledSources(emptySet()) }
+
+    fun selectMessagingPreset() =
+        launch { settingsRepository.setEnabledSources(CallSource.messagingPreset) }
     fun setResolution(resolution: RecordingResolution) =
         launch { settingsRepository.setResolution(resolution) }
     fun setBitrate(bitrate: Int) = launch { settingsRepository.setBitrate(bitrate) }

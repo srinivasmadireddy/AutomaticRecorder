@@ -14,6 +14,7 @@ import android.util.DisplayMetrics
 import android.view.WindowManager
 import com.autorecorder.app.model.RecordingResolution
 import com.autorecorder.app.util.AppLog
+import com.autorecorder.app.util.MediaUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
@@ -59,6 +60,20 @@ class ScreenRecorder(
     @Volatile private var keepAliveReader: ImageReader? = null
     private var readerThread: HandlerThread? = null
     @Volatile private var outputFile: File? = null
+    /** Video-only temp file while audio is captured in a sidecar and muxed on stop. */
+    @Volatile private var videoOnlyFile: File? = null
+    @Volatile private var sidecarAudioFile: File? = null
+    private var sidecarAudioCapture: SidecarAudioEncoder? = null
+    /** True when audio was captured separately (playback or mic) and muxed into the final file. */
+    @Volatile var usedSidecarAudioCapture: Boolean = false
+        private set
+    /** @deprecated use [usedSidecarAudioCapture]; kept for callers that only care about playback. */
+    @Volatile var usedPlaybackAudioCapture: Boolean = false
+        private set
+    /** PCM peak from mic sidecar at stop (0 if unused). */
+    @Volatile
+    var lastSidecarCapturePeak: Int = 0
+        private set
     @Volatile private var startTime: Long = 0L
     @Volatile private var encodeWidth: Int = 1280
     @Volatile private var encodeHeight: Int = 720
@@ -164,16 +179,91 @@ class ScreenRecorder(
             val vd = virtualDisplay ?: error("Not armed")
             check(mediaRecorder == null) { "Already recording" }
 
-            val recorder = createRecorder()
-            if (recordAudio) recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            usedSidecarAudioCapture = false
+            usedPlaybackAudioCapture = false
+            sidecarAudioCapture?.release()
+            sidecarAudioCapture = null
+            sidecarAudioFile = null
+            videoOnlyFile = null
+
+            var useSidecarAudio = false
+            var playbackCaptureBlocked = false
+            if (recordAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val proj = projection
+                if (proj != null) {
+                    val audioSidecar = File(output.parentFile, output.nameWithoutExtension + ".playback.m4a")
+                    val capture = PlaybackAudioCapture(proj)
+                    val playbackStarted = runCatching { capture.start(audioSidecar) }
+                        .getOrElse { t ->
+                            AppLog.w("ScreenRecorder", "Playback audio capture failed: ${t.message}")
+                            capture.release()
+                            false
+                        }
+                    if (playbackStarted) {
+                        sidecarAudioCapture = capture
+                        sidecarAudioFile = audioSidecar
+                        useSidecarAudio = true
+                        usedSidecarAudioCapture = true
+                        usedPlaybackAudioCapture = true
+                        AppLog.i("ScreenRecorder", "Using playback audio capture (VoIP/system mix)")
+                    } else {
+                        capture.release()
+                        playbackCaptureBlocked = true
+                    }
+                }
+            }
+
+            // Playback capture blocked (typical Samsung): use video-only + parallel mic sidecar
+            // (same idea as Cube ACR — audio-only path with VOICE_RECOGNITION / IN_COMMUNICATION).
+            if (recordAudio && !useSidecarAudio && playbackCaptureBlocked) {
+                val samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+                // Samsung + speaker in WhatsApp: avoid IN_COMMUNICATION routing; use plain mic bleed.
+                if (!samsung) {
+                    CallAudioRouteHelper.prepareForCallRecording(context)
+                }
+                val micSidecar = File(output.parentFile, output.nameWithoutExtension + ".mic.m4a")
+                val micProfile = if (samsung) MicCaptureProfile.SpeakerBleed else MicCaptureProfile.VoipSoftware
+                val mic = MicAudioCapture(context, micProfile)
+                if (mic.start(micSidecar)) {
+                    sidecarAudioCapture = mic
+                    sidecarAudioFile = micSidecar
+                    useSidecarAudio = true
+                    usedSidecarAudioCapture = true
+                    AppLog.i(
+                        "ScreenRecorder",
+                        "Using mic sidecar while screen records (playback capture blocked on this device)"
+                    )
+                } else {
+                    mic.release()
+                    AppLog.w("ScreenRecorder", "Mic sidecar unavailable; screen video will have no call audio")
+                }
+            }
+
+            // Last resort: one MediaRecorder with mic + video (often silent on Samsung VoIP).
+            val useEmbeddedCallAudio = recordAudio && !useSidecarAudio
+            if (useEmbeddedCallAudio) {
+                CallAudioRouteHelper.prepareForCallRecording(context)
+                AppLog.i("ScreenRecorder", "Using embedded MediaRecorder audio")
+            }
+
+            val videoOut = if (useSidecarAudio) {
+                File(output.parentFile, output.nameWithoutExtension + ".video-only.mp4").also { videoOnlyFile = it }
+            } else {
+                output
+            }
+            val recorder = if (useEmbeddedCallAudio) {
+                createRecorderWithAudioSource()
+            } else {
+                createRecorder()
+            }
             recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            recorder.setOutputFile(output.absolutePath)
+            recorder.setOutputFile(videoOut.absolutePath)
             recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             recorder.setVideoSize(encodeWidth, encodeHeight)
             recorder.setVideoFrameRate(30)
             recorder.setVideoEncodingBitRate(bitrate)
-            if (recordAudio) {
+            if (useEmbeddedCallAudio) {
                 recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
                 recorder.setAudioEncodingBitRate(128_000)
                 recorder.setAudioSamplingRate(44_100)
@@ -207,6 +297,44 @@ class ScreenRecorder(
             lastStopSucceeded = runCatching { recorder.stop() }
                 .onFailure { AppLog.e("ScreenRecorder", "recorder.stop() failed (file will be discarded)", it) }
                 .isSuccess
+
+            CallAudioRouteHelper.restore(context)
+            val sidecar = sidecarAudioCapture
+            val sidecarOk = runCatching { sidecar?.stop() == true }.getOrDefault(false)
+            lastSidecarCapturePeak = (sidecar as? MicAudioCapture)?.lastSessionPeak ?: 0
+            sidecar?.release()
+            sidecarAudioCapture = null
+
+            if (lastStopSucceeded && usedSidecarAudioCapture) {
+                val videoPart = videoOnlyFile
+                val audioPart = sidecarAudioFile
+                val finalOut = outputFile
+                AppLog.i(
+                    "ScreenRecorder",
+                    "Stop sidecar sidecarOk=$sidecarOk videoPart=${videoPart?.length()} audioPart=${audioPart?.length()}"
+                )
+                if (videoPart != null && audioPart != null && finalOut != null && sidecarOk) {
+                    lastStopSucceeded = MediaUtils.muxVideoWithAudio(videoPart, audioPart, finalOut)
+                    if (!lastStopSucceeded) {
+                        AppLog.e("ScreenRecorder", "Mux sidecar audio into video failed")
+                    }
+                } else if (videoPart != null && finalOut != null) {
+                    AppLog.w(
+                        "ScreenRecorder",
+                        "Sidecar audio missing; saving video-only (sidecarOk=$sidecarOk audioLen=${audioPart?.length()})"
+                    )
+                    lastStopSucceeded = runCatching {
+                        if (finalOut.exists()) finalOut.delete()
+                        videoPart.copyTo(finalOut, overwrite = true)
+                        true
+                    }.getOrDefault(false)
+                }
+                runCatching { videoPart?.delete() }
+                runCatching { audioPart?.delete() }
+                videoOnlyFile = null
+                sidecarAudioFile = null
+            }
+
             // Point the display back at the keep-alive reader so the projection stays
             // active for the next call, THEN release the recorder.
             runCatching { virtualDisplay?.setSurface(keepAliveReader?.surface) }
@@ -214,6 +342,27 @@ class ScreenRecorder(
             runCatching { recorder.release() }
             mediaRecorder = null
 
+            outputFile?.let { MediaUtils.logRecordingProbe(it) }
+            outputFile?.let { file ->
+                val muxPeak = MediaUtils.measureDecodedAudioPeakFromFile(file)
+                val sidecarPeak = lastSidecarCapturePeak
+                val audible = muxPeak >= 800 || sidecarPeak >= 800
+                if (!audible) {
+                    AppLog.e(
+                        "ScreenRecorder",
+                        "CALL_AUDIO_LIKELY_SILENT ${file.name} muxPeak=$muxPeak sidecarPeak=$sidecarPeak"
+                    )
+                    if (MediaUtils.remuxVideoOnlyInPlace(file)) {
+                        AppLog.i("ScreenRecorder", "Saved video-only (removed silent AAC track) -> ${file.name}")
+                        MediaUtils.logRecordingProbe(file)
+                    }
+                } else if (sidecarPeak >= 800 && muxPeak < 800) {
+                    AppLog.w(
+                        "ScreenRecorder",
+                        "Keeping muxed audio (sidecarPeak=$sidecarPeak, muxPeak=$muxPeak — heuristic underrun on MP4)"
+                    )
+                }
+            }
             AppLog.i("ScreenRecorder", "Recording stopped (${elapsed}ms, ok=$lastStopSucceeded); still armed & active")
             elapsed
         }
@@ -230,8 +379,14 @@ class ScreenRecorder(
      */
     fun release(): Unit = runBlocking(Dispatchers.IO) {
         recorderMutex.withLock {
+            runCatching { sidecarAudioCapture?.release() }
+            sidecarAudioCapture = null
             runCatching { mediaRecorder?.let { it.stop(); it.reset(); it.release() } }
             mediaRecorder = null
+            runCatching { videoOnlyFile?.delete() }
+            runCatching { sidecarAudioFile?.delete() }
+            videoOnlyFile = null
+            sidecarAudioFile = null
             runCatching { virtualDisplay?.release() }
             virtualDisplay = null
             runCatching { keepAliveReader?.close() }
@@ -258,6 +413,26 @@ class ScreenRecorder(
     private fun createRecorder(): MediaRecorder =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context)
         else @Suppress("DEPRECATION") MediaRecorder()
+
+    /** Embedded call audio: VoIP-oriented sources first, then plain MIC. */
+    private fun createRecorderWithAudioSource(): MediaRecorder {
+        for (source in intArrayOf(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+                MediaRecorder.AudioSource.MIC
+            )) {
+            val mr = createRecorder()
+            if (runCatching { mr.setAudioSource(source); true }.getOrElse {
+                    AppLog.w("ScreenRecorder", "Audio source $source rejected: ${it.message}")
+                    runCatching { mr.release() }
+                    false
+                }
+            ) {
+                return mr
+            }
+        }
+        error("No usable audio source")
+    }
 
     private fun screenMetrics(): DisplayMetrics {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager

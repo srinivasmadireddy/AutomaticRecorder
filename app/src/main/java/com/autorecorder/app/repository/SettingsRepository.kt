@@ -24,6 +24,10 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 data class AppSettings(
     val autoRecordEnabled: Boolean = false,
     val recordMicrophone: Boolean = true,
+    /** Main app: delegate WhatsApp/VoIP to the separately installed Audio Helper. */
+    val useVoipAudioHelper: Boolean = true,
+    /** Helper app: do not auto-record VoIP when the main app is installed (main orchestrates). */
+    val helperPassiveWhenMainInstalled: Boolean = true,
     val enabledSources: Set<CallSource> = setOf(CallSource.PHONE),
     val resolution: RecordingResolution = RecordingResolution.P720,
     val bitrate: Int = RecordingResolution.P720.defaultBitrate,
@@ -48,6 +52,8 @@ class SettingsRepository @Inject constructor(
     private object Keys {
         val AUTO_RECORD = booleanPreferencesKey("auto_record")
         val RECORD_MIC = booleanPreferencesKey("record_mic")
+        val USE_VOIP_AUDIO_HELPER = booleanPreferencesKey("use_voip_audio_helper")
+        val HELPER_PASSIVE = booleanPreferencesKey("helper_passive_when_main")
         val ENABLED_SOURCES = stringPreferencesKey("enabled_sources")
         val RESOLUTION = stringPreferencesKey("resolution")
         val BITRATE = intPreferencesKey("bitrate")
@@ -63,6 +69,8 @@ class SettingsRepository @Inject constructor(
         AppSettings(
             autoRecordEnabled = prefs[Keys.AUTO_RECORD] ?: false,
             recordMicrophone = prefs[Keys.RECORD_MIC] ?: true,
+            useVoipAudioHelper = prefs[Keys.USE_VOIP_AUDIO_HELPER] ?: true,
+            helperPassiveWhenMainInstalled = prefs[Keys.HELPER_PASSIVE] ?: true,
             enabledSources = decodeSources(prefs[Keys.ENABLED_SOURCES]),
             resolution = RecordingResolution.fromLabel(prefs[Keys.RESOLUTION]),
             bitrate = prefs[Keys.BITRATE] ?: RecordingResolution.fromLabel(prefs[Keys.RESOLUTION]).defaultBitrate,
@@ -77,6 +85,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setAutoRecord(enabled: Boolean) = edit { it[Keys.AUTO_RECORD] = enabled }
     suspend fun setRecordMic(enabled: Boolean) = edit { it[Keys.RECORD_MIC] = enabled }
+    suspend fun setUseVoipAudioHelper(enabled: Boolean) = edit { it[Keys.USE_VOIP_AUDIO_HELPER] = enabled }
+    suspend fun setHelperPassiveWhenMainInstalled(enabled: Boolean) = edit { it[Keys.HELPER_PASSIVE] = enabled }
     suspend fun setResolution(resolution: RecordingResolution) = edit {
         it[Keys.RESOLUTION] = resolution.label
         // Reset bitrate to the sensible default for the chosen resolution.
@@ -94,6 +104,10 @@ class SettingsRepository @Inject constructor(
         val current = decodeSources(prefs[Keys.ENABLED_SOURCES]).toMutableSet()
         if (enabled) current.add(source) else current.remove(source)
         prefs[Keys.ENABLED_SOURCES] = current.joinToString(",") { it.name }
+    }
+
+    suspend fun setEnabledSources(sources: Set<CallSource>) = edit { prefs ->
+        prefs[Keys.ENABLED_SOURCES] = sources.joinToString(",") { it.name }
     }
 
     private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {

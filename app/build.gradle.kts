@@ -21,6 +21,30 @@ android {
         vectorDrawables { useSupportLibrary = true }
     }
 
+    flavorDimensions += "product"
+    productFlavors {
+        create("screen") {
+            dimension = "product"
+            buildConfigField("boolean", "VOIP_AUDIO_ONLY", "false")
+            buildConfigField("boolean", "IS_HELPER_APP", "false")
+            buildConfigField("String", "MAIN_APP_PACKAGE", "\"com.autorecorder.app\"")
+            buildConfigField("String", "HELPER_APP_PACKAGE", "\"com.autorecorder.app.audioacr\"")
+            buildConfigField("int", "HELPER_MIN_VERSION_CODE", "1")
+            resValue("string", "app_name", "Auto Recorder")
+        }
+        create("audioAcr") {
+            dimension = "product"
+            applicationIdSuffix = ".audioacr"
+            versionNameSuffix = "-audio"
+            buildConfigField("boolean", "VOIP_AUDIO_ONLY", "true")
+            buildConfigField("boolean", "IS_HELPER_APP", "true")
+            buildConfigField("String", "MAIN_APP_PACKAGE", "\"com.autorecorder.app\"")
+            buildConfigField("String", "HELPER_APP_PACKAGE", "\"com.autorecorder.app.audioacr\"")
+            buildConfigField("int", "HELPER_MIN_VERSION_CODE", "1")
+            resValue("string", "app_name", "Auto Recorder · Audio Helper")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

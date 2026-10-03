@@ -64,7 +64,7 @@ class CallNotificationListener : NotificationListenerService() {
             // when the call UI changes. The coordinator ignores it; only
             // PhoneState IDLE ends the call.
             AppLog.i("NotifListener", "Call notification removed for ${source.displayName}")
-            coordinator.onVoipSignalLost(source)
+            coordinator.onVoipNotificationRemoved(source)
         }
     }
 

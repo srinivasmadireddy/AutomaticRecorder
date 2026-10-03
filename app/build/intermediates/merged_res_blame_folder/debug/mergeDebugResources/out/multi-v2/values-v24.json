@@ -4,7 +4,7 @@
             "outputFile": "com.autorecorder.app-mergeDebugResources-69:/values-v24/values-v24.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\smadi\\.gradle\\caches\\8.9\\transforms\\d1d498241d9a5f53c99335c3208dccdf\\transformed\\media-1.7.0\\res\\values-v24\\values-v24.xml",
+                    "source": "/Users/satyaios/.gradle/caches/8.9/transforms/d1d498241d9a5f53c99335c3208dccdf/transformed/media-1.7.0/res/values-v24/values-v24.xml",
                     "from": {
                         "startLines": "2,3,4,5",
                         "startColumns": "4,4,4,4",

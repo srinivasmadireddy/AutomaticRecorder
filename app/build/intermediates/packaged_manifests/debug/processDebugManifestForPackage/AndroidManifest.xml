@@ -10,6 +10,7 @@
 
     <!-- Core recording permissions -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Keeps the CPU/encoder alive while recording with the screen off (Doze). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!--

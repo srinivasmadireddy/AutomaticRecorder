@@ -1,0 +1,683 @@
+-- Merging decision tree log ---
+provider#androidx.core.content.FileProvider
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:156:9-164:20
+	android:grantUriPermissions
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:160:13-47
+	android:authorities
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:158:13-64
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:159:13-37
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:157:13-62
+manifest
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:2:1-167:12
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:2:1-167:12
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:2:1-167:12
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:2:1-167:12
+MERGED from [io.coil-kt:coil-video:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/70c2dfc97ae6ced428bacad27c91727b/transformed/coil-video-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.media3:media3-ui:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/ba5de70be2d515d5bc48b4db76c043ba/transformed/media3-ui-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-extractor:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4f90bf8ca8ae14e76c785892ebe9ed69/transformed/media3-extractor-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-container:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/952e2e5fc47c61ae7b39609fb7e81038/transformed/media3-container-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-datasource:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/18aee8965d8bca78efc99cc830c90123/transformed/media3-datasource-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-decoder:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/438abd71dbe4a9add20d396210f3759e/transformed/media3-decoder-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-database:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4eda589a89b16cbd630a1808ea03397a/transformed/media3-database-1.4.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media3:media3-exoplayer:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media:media:1.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/d1d498241d9a5f53c99335c3208dccdf/transformed/media-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/c9614cce36601ade46063475f887e7f4/transformed/recyclerview-1.3.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.hilt:hilt-navigation-compose:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/bb00f2651ed68529a77b249251a0d0d2/transformed/hilt-navigation-compose-1.2.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.hilt:hilt-navigation:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/0089e207604d40b51410bda014754c9e/transformed/hilt-navigation-1.2.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-common:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/c4c384c5853a0e024723561d3ff67532/transformed/navigation-common-2.8.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-runtime:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/b199506c6d898da7352d90ccbedb46e9/transformed/navigation-runtime-2.8.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/dc64a5be1f679f4bcf6d965893b9d9ea/transformed/navigation-common-ktx-2.8.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/fc4a3d6fb075a795866e88a8dc91a17f/transformed/navigation-runtime-ktx-2.8.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-compose:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/f840809d4e7904ef5c44b2112ed1e01a/transformed/navigation-compose-2.8.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/da8a656387606727cea4f9ff1b2ef780/transformed/material3-release/AndroidManifest.xml:17:1-22:12
+MERGED from [com.google.dagger:hilt-android:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/42b1589735314ace44ad12e32d3f267b/transformed/hilt-android-2.52/AndroidManifest.xml:16:1-19:12
+MERGED from [androidx.fragment:fragment:1.5.1] /Users/satyaios/.gradle/caches/8.9/transforms/ebbd935505371a43b7ba2f47e88b31eb/transformed/fragment-1.5.1/AndroidManifest.xml:17:1-24:12
+MERGED from [io.coil-kt:coil-compose:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/14a5ae3d88f486c75789395e6ccff202/transformed/coil-compose-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt:coil-compose-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/9632bbf906f276f516c42c5037fdf58b/transformed/coil-compose-base-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt:coil:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/63e60e41ea5d94a9d086a79cfe3ef68a/transformed/coil-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt:coil-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/689110b7578dbaaef79bb9ac642571b4/transformed/coil-base-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.loader:loader:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/e67a7ca74fa035ef6ddf28305da391ab/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/3cbb27f6bc3d32d1d9fe4cb493544df7/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.material:material-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/8e53e3609d058602dd1c0f91b5654e3f/transformed/material-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b62006104df4a94ab33caa681fd4a99/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/bfb8cc69baefbd90f2f2301e138b04ca/transformed/lifecycle-livedata-core-ktx-2.8.6/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/86f4b71aa99d8f41054ea591ea421a95/transformed/lifecycle-livedata-2.8.6/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/96ee25a20e10bf858a83c6074dbc919c/transformed/lifecycle-livedata-core-2.8.6/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/506cfe42b19cf27a724de305ed0d997b/transformed/lifecycle-viewmodel-2.8.6/AndroidManifest.xml:2:1-5:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/10ec91ae21b5c0a810f76f40239417c5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/85a6ee10927ceceae12513391ed33d0b/transformed/lifecycle-viewmodel-ktx-2.8.6/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/d6a692031defdeba4e2f5e3f693c3012/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/b3f15171e388bba35ffb87b82a7e9dad/transformed/lifecycle-viewmodel-savedstate-2.8.6/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/c45784e1fb5b37577afb65e8597d5bf9/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/841bb37b81694f4f0c08c1906f557dd8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e8d3af2f1525f16499faf8412a5658c/transformed/animation-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-ripple-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d2ee428dc54ab9fafc06e7a68ca58590/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1c7f671f2860be51a6ff27a1fa1b6a24/transformed/animation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1409d5a33fddca352ee7f7bb4f1509b5/transformed/foundation-layout-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/5d50916213b3038400c64f176975a5e2/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ac29abe86c565401cab953684f6ae301/transformed/ui-tooling-data-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ffd64275c37c856fff2806eb3e487047/transformed/ui-unit-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/f16f239e42fcb8adf58969b8b9bf16cd/transformed/ui-geometry-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/53cbd1f42f9a2ae38303735d2b0b1793/transformed/ui-util-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/720bf4037a35c49df2ae0f469899fe0c/transformed/ui-tooling-preview-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d5426f6829805bc4bfd90cbc4c60cbde/transformed/ui-graphics-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7c1e42c1e89d21dbb01db7593ad90e03/transformed/ui-text-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/ac8460fb150ecad0625d7a32e4b50cca/transformed/lifecycle-service-2.8.6/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/db4c701a26475b22899177fa2e305655/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.32.0] /Users/satyaios/.gradle/caches/8.9/transforms/ae7d149f923b605d6668358170aa5f61/transformed/accompanist-drawablepainter-0.32.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/c40f4cc5c631c3f14c6fde80311f6f5f/transformed/material-icons-extended-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/fa6706fe184d8520140b15b0bcca3393/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e57e941566292784867a4e3cb7189c1/transformed/ui-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:17:1-28:12
+MERGED from [androidx.activity:activity-compose:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/4f9be1b8662caa5037d2b679531e5cd3/transformed/activity-compose-1.9.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/5750c4103a30c2ab880de8cb2f50c5f7/transformed/activity-ktx-1.9.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/095ea1dfd6eb0f73da70e6950b52d029/transformed/activity-1.9.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c5a4b1efd5e1e0d0299880b734c67bbb/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/0ce6cf72cca1c2d2ad4797ff319f1a6a/transformed/customview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/0af2ab5f2394f93a40741157ab81b2be/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/96144209b840a9fa0749092cb56d2a07/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/satyaios/.gradle/caches/8.9/transforms/f13de123627ea129df62a5d2edea6280/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/263f44c58c157c77e06b78322bdf3803/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/5821c0c3c2ce5730370ff1bf7e7dba76/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c93335ee1d9b6d4e1a11801e75e14ffa/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/6edb9163103f618ef2cc5fb6db667def/transformed/core-ktx-1.13.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.room:room-ktx:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b91f9b5048dfbb717166460a64134ed/transformed/room-ktx-2.6.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/5a9282b4a7047e51752c1f17ad2349f0/transformed/datastore-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.datastore:datastore-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/04849226ab342d97e5c372dc172265de/transformed/datastore-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/dc294239147941195207f344c38d2660/transformed/datastore-preferences-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1eb1083bc705be276181c64a2de0c048/transformed/runtime-saveable-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1b858381c73513a6a566845dd6fa65c4/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/9a40266c7cbfbcc237b7a47009ac3f7a/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/babe665fe0c9c67638d0064a89aefbdf/transformed/sqlite-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/9a5c2e3826a2ad08c98b29e873b360fd/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/bcedd216a75f28df2b74c24928097d41/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/45a7eefecc409f57bfda2be12bc7e990/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/1d31486dfb697d66f6f4e05d76fa499a/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/f625f4087170c42d7540c5237685cf78/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /Users/satyaios/.gradle/caches/8.9/transforms/075407b98167fe10d8b653326086f5c3/transformed/exifinterface-1.3.7/AndroidManifest.xml:17:1-24:12
+MERGED from [com.google.dagger:dagger-lint-aar:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/674b7d0f787a377dd837277c3e44ea89/transformed/dagger-lint-aar-2.52/AndroidManifest.xml:16:1-19:12
+	package
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:3:5-51
+	android:versionCode
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:2:11-69
+permission#com.autorecorder.app.permission.CONTROL_AUDIO_HELPER
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:6:5-8:47
+	android:protectionLevel
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:8:9-44
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:7:9-76
+uses-permission#com.autorecorder.app.permission.CONTROL_AUDIO_HELPER
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:9:5-92
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:9:22-89
+queries
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:11:5-14:15
+package#com.autorecorder.app
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:12:9-56
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:12:18-53
+package#com.autorecorder.app.audioacr
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:13:9-65
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:13:18-62
+uses-permission#android.permission.RECORD_AUDIO
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:17:5-71
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:17:22-68
+uses-permission#android.permission.MODIFY_AUDIO_SETTINGS
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:18:5-80
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:18:22-77
+uses-permission#android.permission.WAKE_LOCK
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:20:5-68
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:20:22-65
+uses-permission#android.permission.USE_FULL_SCREEN_INTENT
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:23:5-81
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:23:22-78
+uses-permission#android.permission.SYSTEM_ALERT_WINDOW
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:26:5-78
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:26:22-75
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:27:5-77
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:27:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:30:5-77
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:30:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:31:5-94
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:31:22-91
+uses-permission#android.permission.FOREGROUND_SERVICE_MICROPHONE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:32:5-88
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:32:22-85
+uses-permission#android.permission.READ_PHONE_STATE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:35:5-75
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:35:22-72
+uses-permission#android.permission.READ_CALL_LOG
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:38:5-72
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:38:22-69
+uses-permission#android.permission.READ_CONTACTS
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:39:5-72
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:39:22-69
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:42:5-81
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:42:22-78
+uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:47:5-95
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:47:22-92
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:51:5-52:38
+	android:maxSdkVersion
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:52:9-35
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:51:22-77
+application
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:54:5-166:19
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:54:5-166:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/bcedd216a75f28df2b74c24928097d41/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/bcedd216a75f28df2b74c24928097d41/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:62:9-35
+	android:label
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:60:9-41
+	android:fullBackupContent
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:58:9-54
+	android:roundIcon
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:61:9-54
+	tools:targetApi
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:64:9-29
+	android:icon
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:59:9-43
+	android:allowBackup
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:56:9-35
+	android:theme
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:63:9-50
+	android:dataExtractionRules
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:57:9-65
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:55:9-40
+activity#com.autorecorder.app.ui.MainActivity
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:66:9-74:20
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:68:13-36
+	android:theme
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:69:13-54
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:67:13-44
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:70:13-73:29
+action#android.intent.action.MAIN
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:71:17-69
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:71:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:72:17-77
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:72:27-74
+activity#com.autorecorder.app.recorder.ProjectionRequestActivity
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:77:9-81:56
+	android:excludeFromRecents
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:80:13-46
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:79:13-37
+	android:theme
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:81:13-53
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:78:13-63
+activity#com.autorecorder.app.recorder.ProjectionRearmActivity
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:86:9-93:57
+	android:turnScreenOn
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:92:13-40
+	android:excludeFromRecents
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:89:13-46
+	android:showWhenLocked
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:91:13-42
+	android:launchMode
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:90:13-44
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:88:13-37
+	android:theme
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:93:13-54
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:87:13-61
+service#com.autorecorder.app.service.RecordingService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:96:9-99:74
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:98:13-37
+	android:foregroundServiceType
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:99:13-71
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:97:13-53
+service#com.autorecorder.app.detection.CallNotificationListener
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:102:9-110:19
+	android:label
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:105:13-64
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:104:13-37
+	android:permission
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:106:13-87
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:103:13-63
+intent-filter#action:name:android.service.notification.NotificationListenerService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:107:13-109:29
+action#android.service.notification.NotificationListenerService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:108:17-99
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:108:25-96
+service#com.autorecorder.app.detection.CallAccessibilityService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:113:9-124:19
+	android:label
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:116:13-56
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:115:13-37
+	android:permission
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:117:13-79
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:114:13-63
+intent-filter#action:name:android.accessibilityservice.AccessibilityService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:118:13-120:29
+action#android.accessibilityservice.AccessibilityService
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:119:17-92
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:119:25-89
+meta-data#android.accessibilityservice
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:121:13-123:72
+	android:resource
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:123:17-69
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:122:17-60
+receiver#com.autorecorder.app.detection.PhoneStateReceiver
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:127:9-134:20
+	android:enabled
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:130:13-35
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:129:13-36
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:128:13-57
+intent-filter#action:name:android.intent.action.PHONE_STATE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:131:13-133:29
+action#android.intent.action.PHONE_STATE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:132:17-76
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:132:25-73
+receiver#com.autorecorder.app.detection.BootReceiver
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:137:9-144:20
+	android:enabled
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:140:13-35
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:139:13-36
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:138:13-51
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:141:13-143:29
+action#android.intent.action.BOOT_COMPLETED
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:142:17-79
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:142:25-76
+receiver#com.autorecorder.app.helper.HelperRecordingCompleteReceiver
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:146:9-153:20
+	android:exported
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:148:13-36
+	android:permission
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:149:13-86
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:147:13-67
+intent-filter#action:name:com.autorecorder.app.action.HELPER_RECORDING_COMPLETE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:150:13-152:29
+action#com.autorecorder.app.action.HELPER_RECORDING_COMPLETE
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:151:17-96
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:151:25-93
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:161:13-163:54
+	android:resource
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:163:17-51
+	android:name
+		ADDED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml:162:17-67
+uses-sdk
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+MERGED from [io.coil-kt:coil-video:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/70c2dfc97ae6ced428bacad27c91727b/transformed/coil-video-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-video:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/70c2dfc97ae6ced428bacad27c91727b/transformed/coil-video-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.media3:media3-ui:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/ba5de70be2d515d5bc48b4db76c043ba/transformed/media3-ui-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-ui:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/ba5de70be2d515d5bc48b4db76c043ba/transformed/media3-ui-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4f90bf8ca8ae14e76c785892ebe9ed69/transformed/media3-extractor-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4f90bf8ca8ae14e76c785892ebe9ed69/transformed/media3-extractor-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/952e2e5fc47c61ae7b39609fb7e81038/transformed/media3-container-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/952e2e5fc47c61ae7b39609fb7e81038/transformed/media3-container-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/18aee8965d8bca78efc99cc830c90123/transformed/media3-datasource-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/18aee8965d8bca78efc99cc830c90123/transformed/media3-datasource-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/438abd71dbe4a9add20d396210f3759e/transformed/media3-decoder-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/438abd71dbe4a9add20d396210f3759e/transformed/media3-decoder-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4eda589a89b16cbd630a1808ea03397a/transformed/media3-database-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/4eda589a89b16cbd630a1808ea03397a/transformed/media3-database-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media:media:1.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/d1d498241d9a5f53c99335c3208dccdf/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.media:media:1.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/d1d498241d9a5f53c99335c3208dccdf/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/c9614cce36601ade46063475f887e7f4/transformed/recyclerview-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/c9614cce36601ade46063475f887e7f4/transformed/recyclerview-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.hilt:hilt-navigation-compose:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/bb00f2651ed68529a77b249251a0d0d2/transformed/hilt-navigation-compose-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.hilt:hilt-navigation-compose:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/bb00f2651ed68529a77b249251a0d0d2/transformed/hilt-navigation-compose-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.hilt:hilt-navigation:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/0089e207604d40b51410bda014754c9e/transformed/hilt-navigation-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.hilt:hilt-navigation:1.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/0089e207604d40b51410bda014754c9e/transformed/hilt-navigation-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-common:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/c4c384c5853a0e024723561d3ff67532/transformed/navigation-common-2.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/c4c384c5853a0e024723561d3ff67532/transformed/navigation-common-2.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/b199506c6d898da7352d90ccbedb46e9/transformed/navigation-runtime-2.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/b199506c6d898da7352d90ccbedb46e9/transformed/navigation-runtime-2.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/dc64a5be1f679f4bcf6d965893b9d9ea/transformed/navigation-common-ktx-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/dc64a5be1f679f4bcf6d965893b9d9ea/transformed/navigation-common-ktx-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/fc4a3d6fb075a795866e88a8dc91a17f/transformed/navigation-runtime-ktx-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/fc4a3d6fb075a795866e88a8dc91a17f/transformed/navigation-runtime-ktx-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/f840809d4e7904ef5c44b2112ed1e01a/transformed/navigation-compose-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.2] /Users/satyaios/.gradle/caches/8.9/transforms/f840809d4e7904ef5c44b2112ed1e01a/transformed/navigation-compose-2.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/da8a656387606727cea4f9ff1b2ef780/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/da8a656387606727cea4f9ff1b2ef780/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [com.google.dagger:hilt-android:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/42b1589735314ace44ad12e32d3f267b/transformed/hilt-android-2.52/AndroidManifest.xml:18:3-42
+MERGED from [com.google.dagger:hilt-android:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/42b1589735314ace44ad12e32d3f267b/transformed/hilt-android-2.52/AndroidManifest.xml:18:3-42
+MERGED from [androidx.fragment:fragment:1.5.1] /Users/satyaios/.gradle/caches/8.9/transforms/ebbd935505371a43b7ba2f47e88b31eb/transformed/fragment-1.5.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.1] /Users/satyaios/.gradle/caches/8.9/transforms/ebbd935505371a43b7ba2f47e88b31eb/transformed/fragment-1.5.1/AndroidManifest.xml:20:5-22:41
+MERGED from [io.coil-kt:coil-compose:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/14a5ae3d88f486c75789395e6ccff202/transformed/coil-compose-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-compose:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/14a5ae3d88f486c75789395e6ccff202/transformed/coil-compose-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-compose-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/9632bbf906f276f516c42c5037fdf58b/transformed/coil-compose-base-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-compose-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/9632bbf906f276f516c42c5037fdf58b/transformed/coil-compose-base-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/63e60e41ea5d94a9d086a79cfe3ef68a/transformed/coil-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/63e60e41ea5d94a9d086a79cfe3ef68a/transformed/coil-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/689110b7578dbaaef79bb9ac642571b4/transformed/coil-base-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt:coil-base:2.7.0] /Users/satyaios/.gradle/caches/8.9/transforms/689110b7578dbaaef79bb9ac642571b4/transformed/coil-base-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/e67a7ca74fa035ef6ddf28305da391ab/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/e67a7ca74fa035ef6ddf28305da391ab/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/3cbb27f6bc3d32d1d9fe4cb493544df7/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/3cbb27f6bc3d32d1d9fe4cb493544df7/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material:material-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/8e53e3609d058602dd1c0f91b5654e3f/transformed/material-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/8e53e3609d058602dd1c0f91b5654e3f/transformed/material-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b62006104df4a94ab33caa681fd4a99/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b62006104df4a94ab33caa681fd4a99/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/bfb8cc69baefbd90f2f2301e138b04ca/transformed/lifecycle-livedata-core-ktx-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/bfb8cc69baefbd90f2f2301e138b04ca/transformed/lifecycle-livedata-core-ktx-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/86f4b71aa99d8f41054ea591ea421a95/transformed/lifecycle-livedata-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/86f4b71aa99d8f41054ea591ea421a95/transformed/lifecycle-livedata-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/96ee25a20e10bf858a83c6074dbc919c/transformed/lifecycle-livedata-core-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/96ee25a20e10bf858a83c6074dbc919c/transformed/lifecycle-livedata-core-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/506cfe42b19cf27a724de305ed0d997b/transformed/lifecycle-viewmodel-2.8.6/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/506cfe42b19cf27a724de305ed0d997b/transformed/lifecycle-viewmodel-2.8.6/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/10ec91ae21b5c0a810f76f40239417c5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/10ec91ae21b5c0a810f76f40239417c5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/85a6ee10927ceceae12513391ed33d0b/transformed/lifecycle-viewmodel-ktx-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/85a6ee10927ceceae12513391ed33d0b/transformed/lifecycle-viewmodel-ktx-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/d6a692031defdeba4e2f5e3f693c3012/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/d6a692031defdeba4e2f5e3f693c3012/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/b3f15171e388bba35ffb87b82a7e9dad/transformed/lifecycle-viewmodel-savedstate-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/b3f15171e388bba35ffb87b82a7e9dad/transformed/lifecycle-viewmodel-savedstate-2.8.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/c45784e1fb5b37577afb65e8597d5bf9/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/c45784e1fb5b37577afb65e8597d5bf9/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/841bb37b81694f4f0c08c1906f557dd8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/841bb37b81694f4f0c08c1906f557dd8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e8d3af2f1525f16499faf8412a5658c/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e8d3af2f1525f16499faf8412a5658c/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d2ee428dc54ab9fafc06e7a68ca58590/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d2ee428dc54ab9fafc06e7a68ca58590/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1c7f671f2860be51a6ff27a1fa1b6a24/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1c7f671f2860be51a6ff27a1fa1b6a24/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1409d5a33fddca352ee7f7bb4f1509b5/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1409d5a33fddca352ee7f7bb4f1509b5/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/5d50916213b3038400c64f176975a5e2/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/5d50916213b3038400c64f176975a5e2/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ac29abe86c565401cab953684f6ae301/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ac29abe86c565401cab953684f6ae301/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ffd64275c37c856fff2806eb3e487047/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/ffd64275c37c856fff2806eb3e487047/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/f16f239e42fcb8adf58969b8b9bf16cd/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/f16f239e42fcb8adf58969b8b9bf16cd/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/53cbd1f42f9a2ae38303735d2b0b1793/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/53cbd1f42f9a2ae38303735d2b0b1793/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/720bf4037a35c49df2ae0f469899fe0c/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/720bf4037a35c49df2ae0f469899fe0c/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d5426f6829805bc4bfd90cbc4c60cbde/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/d5426f6829805bc4bfd90cbc4c60cbde/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7c1e42c1e89d21dbb01db7593ad90e03/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7c1e42c1e89d21dbb01db7593ad90e03/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/ac8460fb150ecad0625d7a32e4b50cca/transformed/lifecycle-service-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/ac8460fb150ecad0625d7a32e4b50cca/transformed/lifecycle-service-2.8.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/db4c701a26475b22899177fa2e305655/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/db4c701a26475b22899177fa2e305655/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.32.0] /Users/satyaios/.gradle/caches/8.9/transforms/ae7d149f923b605d6668358170aa5f61/transformed/accompanist-drawablepainter-0.32.0/AndroidManifest.xml:21:5-44
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.32.0] /Users/satyaios/.gradle/caches/8.9/transforms/ae7d149f923b605d6668358170aa5f61/transformed/accompanist-drawablepainter-0.32.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/c40f4cc5c631c3f14c6fde80311f6f5f/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/c40f4cc5c631c3f14c6fde80311f6f5f/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/fa6706fe184d8520140b15b0bcca3393/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/fa6706fe184d8520140b15b0bcca3393/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e57e941566292784867a4e3cb7189c1/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/7e57e941566292784867a4e3cb7189c1/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-compose:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/4f9be1b8662caa5037d2b679531e5cd3/transformed/activity-compose-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/4f9be1b8662caa5037d2b679531e5cd3/transformed/activity-compose-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/5750c4103a30c2ab880de8cb2f50c5f7/transformed/activity-ktx-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/5750c4103a30c2ab880de8cb2f50c5f7/transformed/activity-ktx-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/095ea1dfd6eb0f73da70e6950b52d029/transformed/activity-1.9.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.9.2] /Users/satyaios/.gradle/caches/8.9/transforms/095ea1dfd6eb0f73da70e6950b52d029/transformed/activity-1.9.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c5a4b1efd5e1e0d0299880b734c67bbb/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c5a4b1efd5e1e0d0299880b734c67bbb/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/0ce6cf72cca1c2d2ad4797ff319f1a6a/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/0ce6cf72cca1c2d2ad4797ff319f1a6a/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/0af2ab5f2394f93a40741157ab81b2be/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/0af2ab5f2394f93a40741157ab81b2be/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/96144209b840a9fa0749092cb56d2a07/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/96144209b840a9fa0749092cb56d2a07/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/satyaios/.gradle/caches/8.9/transforms/f13de123627ea129df62a5d2edea6280/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/satyaios/.gradle/caches/8.9/transforms/f13de123627ea129df62a5d2edea6280/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/263f44c58c157c77e06b78322bdf3803/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/263f44c58c157c77e06b78322bdf3803/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/5821c0c3c2ce5730370ff1bf7e7dba76/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/satyaios/.gradle/caches/8.9/transforms/5821c0c3c2ce5730370ff1bf7e7dba76/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c93335ee1d9b6d4e1a11801e75e14ffa/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/c93335ee1d9b6d4e1a11801e75e14ffa/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/6edb9163103f618ef2cc5fb6db667def/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/6edb9163103f618ef2cc5fb6db667def/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-ktx:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b91f9b5048dfbb717166460a64134ed/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.room:room-ktx:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/1b91f9b5048dfbb717166460a64134ed/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/5a9282b4a7047e51752c1f17ad2349f0/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/5a9282b4a7047e51752c1f17ad2349f0/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/04849226ab342d97e5c372dc172265de/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/04849226ab342d97e5c372dc172265de/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/dc294239147941195207f344c38d2660/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/dc294239147941195207f344c38d2660/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1eb1083bc705be276181c64a2de0c048/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1eb1083bc705be276181c64a2de0c048/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1b858381c73513a6a566845dd6fa65c4/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/1b858381c73513a6a566845dd6fa65c4/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/9a40266c7cbfbcc237b7a47009ac3f7a/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/9a40266c7cbfbcc237b7a47009ac3f7a/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/babe665fe0c9c67638d0064a89aefbdf/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/satyaios/.gradle/caches/8.9/transforms/babe665fe0c9c67638d0064a89aefbdf/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/9a5c2e3826a2ad08c98b29e873b360fd/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/9a5c2e3826a2ad08c98b29e873b360fd/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/bcedd216a75f28df2b74c24928097d41/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/bcedd216a75f28df2b74c24928097d41/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/45a7eefecc409f57bfda2be12bc7e990/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/satyaios/.gradle/caches/8.9/transforms/45a7eefecc409f57bfda2be12bc7e990/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/1d31486dfb697d66f6f4e05d76fa499a/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/1d31486dfb697d66f6f4e05d76fa499a/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/f625f4087170c42d7540c5237685cf78/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/satyaios/.gradle/caches/8.9/transforms/f625f4087170c42d7540c5237685cf78/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /Users/satyaios/.gradle/caches/8.9/transforms/075407b98167fe10d8b653326086f5c3/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /Users/satyaios/.gradle/caches/8.9/transforms/075407b98167fe10d8b653326086f5c3/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
+MERGED from [com.google.dagger:dagger-lint-aar:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/674b7d0f787a377dd837277c3e44ea89/transformed/dagger-lint-aar-2.52/AndroidManifest.xml:18:3-42
+MERGED from [com.google.dagger:dagger-lint-aar:2.52] /Users/satyaios/.gradle/caches/8.9/transforms/674b7d0f787a377dd837277c3e44ea89/transformed/dagger-lint-aar-2.52/AndroidManifest.xml:18:3-42
+	android:targetSdkVersion
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/satyaios/StudioProjects/AutomaticRecorder/app/src/main/AndroidManifest.xml
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from [androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/652cb035d50f80169709631e92eb2a61/transformed/media3-exoplayer-1.4.1/AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from [androidx.media3:media3-common:1.4.1] /Users/satyaios/.gradle/caches/8.9/transforms/e9ee4aa914e966e5e3dfb1d9d5e746b9/transformed/media3-common-1.4.1/AndroidManifest.xml:22:22-76
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/satyaios/.gradle/caches/8.9/transforms/74aafbc84f5bd8c8ecb772b79e15c069/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:28:13-31
+	android:authorities
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+	android:exported
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/satyaios/.gradle/caches/8.9/transforms/fa41941b22e3cfa910ac8ad7a8c58c39/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.6] /Users/satyaios/.gradle/caches/8.9/transforms/e0e79764d88618b0046022c69d2a2f69/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:30:17-78
+activity#androidx.compose.ui.tooling.PreviewActivity
+ADDED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+	android:exported
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+	android:name
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.3] /Users/satyaios/.gradle/caches/8.9/transforms/08ba5ff34793958e858a828feb13beaf/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+permission#com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+uses-permission#com.autorecorder.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/satyaios/.gradle/caches/8.9/transforms/cc8f75d27777a279def41a708a2e6851/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+service#androidx.room.MultiInstanceInvalidationService
+ADDED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+	android:exported
+		ADDED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:28:13-60
+	android:directBootAware
+		ADDED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+	android:name
+		ADDED from [androidx.room:room-runtime:2.6.1] /Users/satyaios/.gradle/caches/8.9/transforms/d4f43f3ad4ab4f76e20da45b1638be6d/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/satyaios/.gradle/caches/8.9/transforms/ca872d23e5aee3e64fb5e2341e91b307/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92

@@ -45,7 +45,9 @@ class AutoRecorderApp : Application() {
         observeLockSettings()
         registerLockLifecycleObserver()
         observeAutoRecordPolicy()
-        registerUnlockRearmReceiver()
+        if (!BuildConfig.IS_HELPER_APP) {
+            registerUnlockRearmReceiver()
+        }
     }
 
     private fun observeLockSettings() {

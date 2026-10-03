@@ -422,35 +422,35 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_autorecorder_app_ui_gallery_GalleryViewModel = "com.autorecorder.app.ui.gallery.GalleryViewModel";
-
       static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
-
-      static String com_autorecorder_app_ui_home_HomeViewModel = "com.autorecorder.app.ui.home.HomeViewModel";
 
       static String com_autorecorder_app_ui_lock_LockViewModel = "com.autorecorder.app.ui.lock.LockViewModel";
 
-      static String com_autorecorder_app_ui_settings_SettingsViewModel = "com.autorecorder.app.ui.settings.SettingsViewModel";
-
       static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
 
-      @KeepFieldType
-      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
+      static String com_autorecorder_app_ui_home_HomeViewModel = "com.autorecorder.app.ui.home.HomeViewModel";
+
+      static String com_autorecorder_app_ui_gallery_GalleryViewModel = "com.autorecorder.app.ui.gallery.GalleryViewModel";
+
+      static String com_autorecorder_app_ui_settings_SettingsViewModel = "com.autorecorder.app.ui.settings.SettingsViewModel";
 
       @KeepFieldType
       MainViewModel com_autorecorder_app_ui_MainViewModel2;
 
       @KeepFieldType
-      HomeViewModel com_autorecorder_app_ui_home_HomeViewModel2;
-
-      @KeepFieldType
       LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
 
       @KeepFieldType
-      SettingsViewModel com_autorecorder_app_ui_settings_SettingsViewModel2;
+      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
 
       @KeepFieldType
-      PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
+      HomeViewModel com_autorecorder_app_ui_home_HomeViewModel2;
+
+      @KeepFieldType
+      GalleryViewModel com_autorecorder_app_ui_gallery_GalleryViewModel2;
+
+      @KeepFieldType
+      SettingsViewModel com_autorecorder_app_ui_settings_SettingsViewModel2;
     }
   }
 
@@ -514,9 +514,9 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
 
       static String com_autorecorder_app_ui_player_PlayerViewModel = "com.autorecorder.app.ui.player.PlayerViewModel";
 
-      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
-
       static String com_autorecorder_app_ui_lock_LockViewModel = "com.autorecorder.app.ui.lock.LockViewModel";
+
+      static String com_autorecorder_app_ui_MainViewModel = "com.autorecorder.app.ui.MainViewModel";
 
       static String com_autorecorder_app_ui_settings_SettingsViewModel = "com.autorecorder.app.ui.settings.SettingsViewModel";
 
@@ -530,10 +530,10 @@ public final class DaggerAutoRecorderApp_HiltComponents_SingletonC {
       PlayerViewModel com_autorecorder_app_ui_player_PlayerViewModel2;
 
       @KeepFieldType
-      MainViewModel com_autorecorder_app_ui_MainViewModel2;
+      LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
 
       @KeepFieldType
-      LockViewModel com_autorecorder_app_ui_lock_LockViewModel2;
+      MainViewModel com_autorecorder_app_ui_MainViewModel2;
 
       @KeepFieldType
       SettingsViewModel com_autorecorder_app_ui_settings_SettingsViewModel2;

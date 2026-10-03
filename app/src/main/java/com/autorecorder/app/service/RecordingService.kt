@@ -14,13 +14,18 @@ import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.autorecorder.app.AutoRecorderApp
+import com.autorecorder.app.BuildConfig
 import com.autorecorder.app.R
 import com.autorecorder.app.database.RecordingEntity
 import com.autorecorder.app.model.CallSource
 import com.autorecorder.app.model.RecordingState
 import com.autorecorder.app.model.RecordingType
+import com.autorecorder.app.model.isVoipApp
 import com.autorecorder.app.detection.ActiveCall
 import com.autorecorder.app.recorder.AudioRecorder
+import com.autorecorder.app.recorder.CallAudioRouteHelper
+import com.autorecorder.app.recorder.MicAudioCapture
+import com.autorecorder.app.recorder.MicCaptureProfile
 import com.autorecorder.app.recorder.PendingRecording
 import com.autorecorder.app.recorder.ProjectionToken
 import com.autorecorder.app.recorder.ScreenRecorder
@@ -31,12 +36,18 @@ import com.autorecorder.app.detection.ScreenStateReceiver
 import com.autorecorder.app.util.AppLog
 import com.autorecorder.app.util.MediaUtils
 import com.autorecorder.app.util.PermissionUtils
+import com.autorecorder.app.helper.AudioHelperClient
+import com.autorecorder.app.helper.DelegatedRecordingSession
+import com.autorecorder.app.helper.HelperRecordingNotifier
 import androidx.core.content.ContextCompat
+import java.util.UUID
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import java.io.File
 import javax.inject.Inject
 
@@ -61,15 +72,29 @@ class RecordingService : LifecycleService() {
     private var recorder: ScreenRecorder? = null
     /** Mic-only fallback recorder, used when screen capture is unavailable. */
     private var audioRecorder: AudioRecorder? = null
+    /** Cube-style VoIP audio-only path (audioAcr product flavor). */
+    private var voipMicCapture: MicAudioCapture? = null
+    private var voipOutputFile: File? = null
+    private var voipStartedAtMillis: Long = 0L
+    /** Set when the main app remote-starts VoIP capture on the helper APK. */
+    private var remoteControlSessionId: String? = null
+    private var remoteCallerName: String? = null
+    private var remotePhoneNumber: String? = null
     private var activeSource: CallSource = CallSource.MANUAL
     private var persistentArmed: Boolean = false
     private var wakeLock: PowerManager.WakeLock? = null
+    /** Set when VoIP is identified over a mistaken PHONE telephony start (Samsung race). */
+    @Volatile private var phoneCaptureSuperseded: Boolean = false
 
     // DIAGNOSTIC ONLY — runtime receiver for screen on/off/user-present events.
     private var screenStateReceiver: ScreenStateReceiver? = null
 
     val armed: Boolean get() = recorder?.isArmed == true
-    private val recording: Boolean get() = recorder?.isRecording == true
+    private val recording: Boolean get() =
+        recorder?.isRecording == true || voipMicCapture != null || DelegatedRecordingSession.active
+    /** True when encoder/mic capture is active (delegation alone does not block a companion screen start). */
+    private val localCaptureActive: Boolean get() =
+        recorder?.isRecording == true || voipMicCapture != null || audioRecording
     private val audioRecording: Boolean get() = audioRecorder?.isRecording == true
 
     override fun onCreate() {
@@ -83,8 +108,11 @@ class RecordingService : LifecycleService() {
         releaseWakeLock()
         runCatching { recorder?.release() }
         runCatching { audioRecorder?.release() }
+        runCatching { voipMicCapture?.release() }
         recorder = null
         audioRecorder = null
+        voipMicCapture = null
+        voipOutputFile = null
         instance = null
         armedState.value = false
         super.onDestroy()
@@ -154,8 +182,11 @@ class RecordingService : LifecycleService() {
                     ?: CallSource.MANUAL
                 lifecycleScope.launch { startAudioFallback(source, reason = "external request") }
             }
-            ACTION_STOP -> handleStop()
+            ACTION_STOP -> handleStop(discardOutput = false)
+            ACTION_STOP_DISCARD -> handleStop(discardOutput = true)
             ACTION_DISARM -> handleDisarm()
+            ACTION_VOIP_REMOTE_START -> handleVoipRemoteStart(intent)
+            ACTION_VOIP_REMOTE_STOP -> handleVoipRemoteStop(intent)
             else -> AppLog.w("RecordingService", "Unknown action: ${intent?.action}")
         }
         return START_NOT_STICKY
@@ -164,7 +195,11 @@ class RecordingService : LifecycleService() {
     // --- Public entry points callable from a background context (service is FGS) ---
 
     fun recordFromExternal(source: CallSource) = handleRecord(source, oneShot = false)
-    fun stopFromExternal() = handleStop()
+
+    /** Screen-only capture alongside helper-delegated VoIP audio (no main-app mic). */
+    fun recordCompanionScreenFromExternal(source: CallSource) =
+        handleRecord(source, oneShot = false, recordScreenAudio = false)
+    fun stopFromExternal() = handleStop(discardOutput = false)
     fun disarmFromExternal() = handleDisarm()
 
     // --- Handlers ---
@@ -198,17 +233,36 @@ class RecordingService : LifecycleService() {
         }
     }
 
-    private fun handleRecord(source: CallSource, oneShot: Boolean) {
-        if (recording) {
+    private fun handleRecord(source: CallSource, oneShot: Boolean, recordScreenAudio: Boolean = true) {
+        if (localCaptureActive) {
             AppLog.w("RecordingService", "Record ignored; already recording")
             return
+        }
+        if (source == CallSource.PHONE) {
+            phoneCaptureSuperseded = false
         }
         startForegroundInternal(recording = true, source = source)
         acquireWakeLock()
         activeSource = source
         lifecycleScope.launch {
             try {
+                if (source == CallSource.PHONE && phoneCaptureSuperseded) {
+                    AppLog.i("RecordingService", "Phone capture aborted; VoIP took over")
+                    releaseWakeLock()
+                    stopIfIdle()
+                    return@launch
+                }
                 val settings = settingsRepository.settings.first()
+
+                // audioAcr flavor: WhatsApp/VoIP without MediaProjection (Cube-like).
+                if (BuildConfig.VOIP_AUDIO_ONLY && source.isVoipApp &&
+                    settings.recordMicrophone && PermissionUtils.hasMicrophone(this@RecordingService)
+                ) {
+                    if (startVoipAudioOnly(source)) {
+                        return@launch
+                    }
+                    AppLog.w("RecordingService", "VoIP audio-only start failed; falling back to screen path")
+                }
 
                 // If not armed yet (one-shot manual), arm now from the token.
                 if (recorder?.isArmed != true) {
@@ -226,7 +280,15 @@ class RecordingService : LifecycleService() {
                 val outputFile = File(outputDir, MediaUtils.newFileName(source))
                 // Only capture audio if the user enabled it AND granted the mic
                 // permission; otherwise MediaRecorder.setAudioSource(MIC) fails.
-                val recordAudio = settings.recordMicrophone && PermissionUtils.hasMicrophone(this@RecordingService)
+                if (source == CallSource.PHONE && phoneCaptureSuperseded) {
+                    AppLog.i("RecordingService", "Phone capture aborted before encoder start (VoIP takeover)")
+                    releaseWakeLock()
+                    stopIfIdle()
+                    return@launch
+                }
+                val recordAudio = recordScreenAudio &&
+                    settings.recordMicrophone &&
+                    PermissionUtils.hasMicrophone(this@RecordingService)
                 recorder!!.startRecording(
                     output = outputFile,
                     bitrate = settings.bitrate,
@@ -246,7 +308,7 @@ class RecordingService : LifecycleService() {
                 repository.logActivity("VIDEO_FALLBACK", "Video failed (${t.message}); recording audio instead")
                 if (!startAudioFallback(source, reason = "video start failed")) {
                     _state.value = RecordingState.Error(t.message ?: "Start failed")
-                    handleStop()
+                    handleStop(discardOutput = false)
                 }
             }
         }
@@ -308,57 +370,289 @@ class RecordingService : LifecycleService() {
         return true
     }
 
-    private fun handleStop() {
+    /**
+     * Record VoIP calls with mic only (no screen capture). Used by the [audioAcr]
+     * product flavor so WhatsApp does not compete with MediaProjection for the mic.
+     */
+    private suspend fun startVoipAudioOnly(
+        source: CallSource,
+        remoteSessionId: String? = null,
+        callerName: String? = null,
+        phoneNumber: String? = null,
+        startedAtMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (voipMicCapture != null || recorder?.isRecording == true) return true
+        if (!startForegroundAudio(source)) {
+            AppLog.w("RecordingService", "VoIP audio-only blocked (foreground mic service)")
+            return false
+        }
+        acquireWakeLock()
+        activeSource = source
+        remoteControlSessionId = remoteSessionId
+        remoteCallerName = callerName
+        remotePhoneNumber = phoneNumber
+        CallAudioRouteHelper.prepareForCallRecording(this)
+        val outputFile = File(MediaUtils.recordingsDir(this), MediaUtils.newAudioFileName(source))
+        val capture = MicAudioCapture(this, MicCaptureProfile.VoipSoftware)
+        if (!capture.start(outputFile)) {
+            capture.release()
+            CallAudioRouteHelper.restore(this)
+            remoteControlSessionId = null
+            releaseWakeLock()
+            stopIfIdle()
+            return false
+        }
+        voipMicCapture = capture
+        voipOutputFile = outputFile
+        voipStartedAtMillis = startedAtMillis
+        _state.value = RecordingState.Recording(
+            source = source,
+            startedAtMillis = voipStartedAtMillis,
+            outputPath = outputFile.absolutePath
+        )
+        logState("VOIP_AUDIO_ONLY_STARTED")
+        val label = if (remoteSessionId != null) "remote session $remoteSessionId" else "local"
+        repository.logActivity("VOIP_AUDIO", "Recording ${source.displayName} (audio-only, $label)")
+        AppLog.i("RecordingService", "VoIP audio-only -> ${outputFile.name}")
+        return true
+    }
+
+    private fun handleVoipRemoteStart(intent: Intent?) {
+        if (!BuildConfig.IS_HELPER_APP) return
+        val sessionId = intent?.getStringExtra(com.autorecorder.app.helper.AudioHelperContract.EXTRA_SESSION_ID)
+        val sourceName = intent?.getStringExtra(com.autorecorder.app.helper.AudioHelperContract.EXTRA_SOURCE)
+        val source = sourceName?.let { runCatching { CallSource.valueOf(it) }.getOrNull() } ?: return
+        val callerName = intent.getStringExtra(com.autorecorder.app.helper.AudioHelperContract.EXTRA_CALLER_NAME)
+        val phoneNumber = intent.getStringExtra(com.autorecorder.app.helper.AudioHelperContract.EXTRA_PHONE_NUMBER)
+        val startedAt = intent.getLongExtra(
+            com.autorecorder.app.helper.AudioHelperContract.EXTRA_STARTED_AT_MILLIS,
+            System.currentTimeMillis()
+        )
+        // startForegroundService() deadline: promote before any async mic setup.
+        if (!startForegroundAudio(source)) {
+            AppLog.w("RecordingService", "Remote VoIP start blocked (foreground mic service)")
+            stopIfIdle()
+            return
+        }
+        lifecycleScope.launch {
+            startVoipAudioOnly(
+                source = source,
+                remoteSessionId = sessionId,
+                callerName = callerName,
+                phoneNumber = phoneNumber,
+                startedAtMillis = startedAt
+            )
+        }
+    }
+
+    private fun handleVoipRemoteStop(intent: Intent?) {
+        if (!BuildConfig.IS_HELPER_APP) return
+        val sessionId = intent?.getStringExtra(com.autorecorder.app.helper.AudioHelperContract.EXTRA_SESSION_ID)
+        if (sessionId != null && remoteControlSessionId != null && sessionId != remoteControlSessionId) {
+            AppLog.w("RecordingService", "Remote stop ignored; session mismatch")
+            stopIfIdle()
+            return
+        }
+        startForegroundAudio(activeSource)
+        handleStop(discardOutput = false)
+    }
+
+    private fun hasMisclassifiedPhoneCapture(): Boolean {
+        if (DelegatedRecordingSession.active) return false
+        if (activeSource != CallSource.PHONE) return false
+        return recording || audioRecording || recorder != null
+    }
+
+    suspend fun discardMisclassifiedPhoneCaptureAndAwait() {
+        phoneCaptureSuperseded = true
+        if (!hasMisclassifiedPhoneCapture()) return
+        suspendCancellableCoroutine { cont ->
+            lifecycleScope.launch {
+                try {
+                    performStop(discardOutput = true)
+                } finally {
+                    cont.resume(Unit)
+                }
+            }
+        }
+    }
+
+    private fun handleStop(discardOutput: Boolean) {
+        if (DelegatedRecordingSession.active && !BuildConfig.IS_HELPER_APP) {
+            lifecycleScope.launch {
+                if (recorder?.isRecording == true) {
+                    stopCompanionScreenForHelperMux()
+                }
+                val sessionId = DelegatedRecordingSession.sessionId
+                if (sessionId != null) {
+                    AudioHelperClient.stopVoipRecording(this@RecordingService, sessionId)
+                    repository.logActivity("HELPER_STOP", "Stopped Audio Helper session")
+                }
+                // UI must not wait for HELPER_COMPLETE; import finishes asynchronously.
+                onDelegatedRecordingFinished()
+            }
+            return
+        }
+        if (discardOutput) {
+            lifecycleScope.launch { performStop(discardOutput = true) }
+            return
+        }
+        logState("RECORDING_STOPPING")
+        lifecycleScope.launch { performStop(discardOutput = false) }
+    }
+
+    /** Stops main-app screen capture and keeps the file for helper-audio mux on import. */
+    private suspend fun stopCompanionScreenForHelperMux() {
+        val activeVideo = recorder ?: return
+        if (!activeVideo.isRecording) return
+        logState("RECORDING_STOPPING")
+        try {
+            val durationMillis = activeVideo.stopRecording()
+            val file = activeVideo.currentFile()
+            when {
+                !activeVideo.lastStopSucceeded -> {
+                    AppLog.w("RecordingService", "Companion screen discard (encoder stop failed)")
+                    file?.let { runCatching { it.delete() } }
+                }
+                file != null && file.exists() && file.length() > 0 -> {
+                    DelegatedRecordingSession.companionVideoPath = file.absolutePath
+                    DelegatedRecordingSession.companionVideoDurationMs = durationMillis
+                    AppLog.i(
+                        "RecordingService",
+                        "Companion screen saved for mux (${file.name}, ${durationMillis}ms)"
+                    )
+                }
+                else -> AppLog.w("RecordingService", "Companion screen missing/empty")
+            }
+        } catch (t: Throwable) {
+            AppLog.e("RecordingService", "Companion screen stop failed", t)
+        } finally {
+            releaseWakeLock()
+            if (persistentArmed && recorder?.isArmed == true) {
+                startForegroundInternal(recording = DelegatedRecordingSession.active)
+            }
+        }
+    }
+
+    private suspend fun performStop(discardOutput: Boolean) {
         val activeVideo = recorder
         val activeAudio = audioRecorder
-        logState("RECORDING_STOPPING")
-        lifecycleScope.launch {
-            try {
-                when {
-                    // A screen recording is in progress → stop & finalize it as VIDEO.
-                    activeVideo != null && activeVideo.isRecording -> {
-                        val durationMillis = activeVideo.stopRecording()
-                        val file = activeVideo.currentFile()
-                        when {
-                            !activeVideo.lastStopSucceeded -> {
-                                AppLog.w("RecordingService", "Discarding corrupt recording (stop failed)")
-                                file?.let { runCatching { it.delete() } }
-                                repository.logActivity("RECORDING_ERROR", "Recording discarded: encoder stop failed")
-                            }
-                            file != null && file.exists() && file.length() > 0 ->
-                                finalizeRecording(file, durationMillis, activeSource, RecordingType.VIDEO)
-                            else ->
-                                AppLog.w("RecordingService", "Output missing/empty; nothing saved")
-                        }
-                    }
-                    // A mic-only fallback is in progress → stop & finalize it as AUDIO.
-                    activeAudio != null && activeAudio.isRecording -> {
-                        val durationMillis = activeAudio.stop()
-                        val file = activeAudio.currentFile()
-                        when {
-                            !activeAudio.lastStopSucceeded ->
-                                AppLog.w("RecordingService", "Discarding audio (stop failed)").also {
-                                    file?.let { f -> runCatching { f.delete() } }
+        if (!discardOutput) logState("RECORDING_STOPPING")
+        try {
+            when {
+                // A screen recording is in progress → stop & finalize it as VIDEO.
+                activeVideo != null && activeVideo.isRecording -> {
+                    val durationMillis = activeVideo.stopRecording()
+                    val file = activeVideo.currentFile()
+                    when {
+                        discardOutput -> {
+                            AppLog.i("RecordingService", "Discarding mistaken phone capture (${file?.name})")
+                            file?.let { f ->
+                                val dir = f.parentFile
+                                val base = f.nameWithoutExtension
+                                runCatching { f.delete() }
+                                if (dir != null) {
+                                    runCatching { File(dir, "$base.mic.m4a").delete() }
+                                    runCatching { File(dir, "$base.video-only.mp4").delete() }
                                 }
-                            file != null && file.exists() && file.length() > 0 ->
-                                finalizeRecording(file, durationMillis, activeSource, RecordingType.AUDIO)
-                            else ->
-                                AppLog.w("RecordingService", "Audio output missing/empty; nothing saved")
+                            }
                         }
-                        audioRecorder = null
+                        !activeVideo.lastStopSucceeded -> {
+                            AppLog.w("RecordingService", "Discarding corrupt recording (stop failed)")
+                            file?.let { runCatching { it.delete() } }
+                            repository.logActivity("RECORDING_ERROR", "Recording discarded: encoder stop failed")
+                        }
+                        file != null && file.exists() && file.length() > 0 ->
+                            finalizeRecording(file, durationMillis, activeSource, RecordingType.VIDEO)
+                        else ->
+                            AppLog.w("RecordingService", "Output missing/empty; nothing saved")
                     }
                 }
-            } catch (t: Throwable) {
-                AppLog.e("RecordingService", "Error while stopping", t)
-            } finally {
-                releaseWakeLock()
-                _state.value = RecordingState.Idle
-                if (persistentArmed && recorder?.isArmed == true) {
-                    // Stay armed for the next call; refresh the standby notification.
-                    startForegroundInternal(recording = false)
-                } else {
-                    handleDisarm()
+                // A mic-only fallback is in progress → stop & finalize it as AUDIO.
+                activeAudio != null && activeAudio.isRecording -> {
+                    val durationMillis = activeAudio.stop()
+                    val file = activeAudio.currentFile()
+                    when {
+                        discardOutput -> file?.let { runCatching { it.delete() } }
+                        !activeAudio.lastStopSucceeded ->
+                            AppLog.w("RecordingService", "Discarding audio (stop failed)").also {
+                                file?.let { f -> runCatching { f.delete() } }
+                            }
+                        file != null && file.exists() && file.length() > 0 ->
+                            finalizeRecording(file, durationMillis, activeSource, RecordingType.AUDIO)
+                        else ->
+                            AppLog.w("RecordingService", "Audio output missing/empty; nothing saved")
+                    }
+                    audioRecorder = null
                 }
+                voipMicCapture != null -> {
+                        val capture = voipMicCapture
+                        val file = voipOutputFile
+                        val peak = capture?.lastSessionPeak ?: 0
+                        val durationMillis = System.currentTimeMillis() - voipStartedAtMillis
+                        val remoteSession = remoteControlSessionId
+                        val ok = runCatching { capture?.stop() == true }.getOrDefault(false)
+                        capture?.release()
+                        CallAudioRouteHelper.restore(this@RecordingService)
+                        voipMicCapture = null
+                        voipOutputFile = null
+                        when {
+                            !ok -> {
+                                AppLog.w("RecordingService", "Discarding VoIP audio (stop failed)")
+                                file?.let { runCatching { it.delete() } }
+                            }
+                            file != null && file.exists() && file.length() > 0 && remoteSession != null -> {
+                                AppLog.i("RecordingService", "VoIP remote complete peak=$peak -> ${file.name}")
+                                HelperRecordingNotifier.notifyMainAppRecordingComplete(
+                                    context = this@RecordingService,
+                                    sessionId = remoteSession,
+                                    source = activeSource,
+                                    file = file,
+                                    durationMillis = durationMillis,
+                                    sessionPeak = peak,
+                                    callerName = remoteCallerName,
+                                    phoneNumber = remotePhoneNumber,
+                                    startedAtMillis = voipStartedAtMillis
+                                )
+                            }
+                            file != null && file.exists() && file.length() > 0 -> {
+                                AppLog.i("RecordingService", "VoIP audio saved peak=$peak -> ${file.name}")
+                                finalizeRecording(file, durationMillis, activeSource, RecordingType.AUDIO)
+                            }
+                            else -> AppLog.w("RecordingService", "VoIP audio output missing/empty")
+                        }
+                        remoteControlSessionId = null
+                        remoteCallerName = null
+                        remotePhoneNumber = null
+                    }
+                discardOutput && activeVideo != null && !activeVideo.isRecording -> {
+                    AppLog.i("RecordingService", "Discarding in-progress phone capture setup")
+                    runCatching { activeVideo.stopRecording() }
+                    activeVideo.currentFile()?.let { f ->
+                        val dir = f.parentFile
+                        val base = f.nameWithoutExtension
+                        runCatching { f.delete() }
+                        if (dir != null) {
+                            runCatching { File(dir, "$base.mic.m4a").delete() }
+                            runCatching { File(dir, "$base.video-only.mp4").delete() }
+                        }
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            AppLog.e("RecordingService", "Error while stopping", t)
+        } finally {
+            releaseWakeLock()
+            _state.value = RecordingState.Idle
+            if (persistentArmed && recorder?.isArmed == true) {
+                // Stay armed for the next call; refresh the standby notification.
+                startForegroundInternal(recording = false)
+            } else if (!discardOutput) {
+                handleDisarm()
+            } else if (recorder?.isArmed == true) {
+                startForegroundInternal(recording = false)
+            } else {
+                handleDisarm()
             }
         }
     }
@@ -424,8 +718,11 @@ class RecordingService : LifecycleService() {
         releaseWakeLock()
         runCatching { recorder?.release() }
         runCatching { audioRecorder?.release() }
+        runCatching { voipMicCapture?.release() }
         recorder = null
         audioRecorder = null
+        voipMicCapture = null
+        voipOutputFile = null
         persistentArmed = false
         armedState.value = false
         _state.value = RecordingState.Idle
@@ -451,6 +748,11 @@ class RecordingService : LifecycleService() {
         val phoneNumber = ActiveCall.phoneNumber
         val displayName = callerName ?: phoneNumber ?: source.displayName
         val micGranted = PermissionUtils.hasMicrophone(this)
+        val audible = when {
+            !isVideo -> MediaUtils.recordingHasAudibleAudio(file, minPeakAmplitude = 500)
+            !settings.recordMicrophone || !micGranted -> false
+            else -> MediaUtils.recordingHasAudibleAudio(file)
+        }
 
         val entity = RecordingEntity(
             title = file.nameWithoutExtension,
@@ -461,7 +763,7 @@ class RecordingService : LifecycleService() {
             sizeBytes = file.length(),
             sourceName = source.displayName,
             resolutionLabel = if (isVideo) settings.resolution.label else "Audio",
-            hasAudio = if (isVideo) settings.recordMicrophone && micGranted else true,
+            hasAudio = audible,
             displayName = displayName,
             contactName = callerName,
             phoneNumber = phoneNumber,
@@ -470,7 +772,7 @@ class RecordingService : LifecycleService() {
             callDirection = ActiveCall.direction.name,
             favorite = false,
             videoAvailable = isVideo,
-            audioAvailable = if (isVideo) settings.recordMicrophone && micGranted else true,
+            audioAvailable = audible,
             waveformPath = null
         )
         repository.add(entity)
@@ -581,7 +883,12 @@ class RecordingService : LifecycleService() {
         const val ACTION_RECORD_ONESHOT = "com.autorecorder.app.action.RECORD_ONESHOT"
         const val ACTION_AUDIO_FALLBACK = "com.autorecorder.app.action.AUDIO_FALLBACK"
         const val ACTION_STOP = "com.autorecorder.app.action.STOP"
+        /** Stop and delete in-progress output (VoIP misclassified as phone). */
+        const val ACTION_STOP_DISCARD = "com.autorecorder.app.action.STOP_DISCARD"
         const val ACTION_DISARM = "com.autorecorder.app.action.DISARM"
+        /** Helper APK only: remote start/stop from [com.autorecorder.app.helper.AudioHelperControlService]. */
+        const val ACTION_VOIP_REMOTE_START = "com.autorecorder.app.action.VOIP_REMOTE_START"
+        const val ACTION_VOIP_REMOTE_STOP = "com.autorecorder.app.action.VOIP_REMOTE_STOP"
         const val EXTRA_SOURCE = "com.autorecorder.app.extra.SOURCE"
         private const val NOTIFICATION_ID = 1001
         const val REARM_NOTIFICATION_ID = 1003
@@ -645,6 +952,7 @@ class RecordingService : LifecycleService() {
          * to surface call UI over the keyguard from the background.
          */
         fun launchRearm(context: Context, source: CallSource) {
+            if (BuildConfig.IS_HELPER_APP) return
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
             val fullScreen = PendingIntent.getActivity(
                 context, 3,
@@ -664,15 +972,68 @@ class RecordingService : LifecycleService() {
             AppLog.i("Rearm", "PROJECTION_DIALOG_SHOWN (full-screen intent posted for ${source.displayName})")
         }
 
+        /** Await teardown of a mistaken phone capture before starting delegated VoIP. */
+        suspend fun discardMisclassifiedPhoneCapture(context: Context) {
+            instance?.discardMisclassifiedPhoneCaptureAndAwait()
+        }
+
         /** Stop the current recording (call ended). Background-safe. */
         fun stopRecording(context: Context) {
             val live = instance
             if (live != null) {
                 live.stopFromExternal()
+            } else if (DelegatedRecordingSession.active && !BuildConfig.IS_HELPER_APP) {
+                DelegatedRecordingSession.sessionId?.let { AudioHelperClient.stopVoipRecording(context, it) }
+                onDelegatedRecordingFinished()
             } else {
                 val intent = Intent(context, RecordingService::class.java).apply { action = ACTION_STOP }
                 runCatching { context.startService(intent) }
             }
+        }
+
+        /**
+         * Main app: start VoIP capture in the Audio Helper (no MediaProjection on main).
+         * Returns false if the helper is missing or refuses to start.
+         */
+        fun startDelegatedVoip(context: Context, source: CallSource): Boolean {
+            if (BuildConfig.IS_HELPER_APP) return false
+            if (DelegatedRecordingSession.active) return true
+            val sessionId = UUID.randomUUID().toString()
+            val startedAt = System.currentTimeMillis()
+            DelegatedRecordingSession.begin(
+                sessionId = sessionId,
+                source = source,
+                callerName = ActiveCall.callerName,
+                phoneNumber = ActiveCall.phoneNumber,
+                startedAtMillis = startedAt
+            )
+            val ok = AudioHelperClient.startVoipRecording(
+                context = context,
+                sessionId = sessionId,
+                source = source,
+                callerName = ActiveCall.callerName,
+                phoneNumber = ActiveCall.phoneNumber,
+                startedAtMillis = startedAt
+            )
+            if (!ok) {
+                DelegatedRecordingSession.clear()
+                return false
+            }
+            _state.value = RecordingState.Recording(
+                source = source,
+                startedAtMillis = startedAt,
+                outputPath = "helper:$sessionId"
+            )
+            val live = instance
+            if (live != null && live.armed) {
+                live.recordCompanionScreenFromExternal(source)
+                AppLog.i("RecordingService", "Companion screen capture started with helper VoIP audio")
+            }
+            return true
+        }
+
+        fun onDelegatedRecordingFinished() {
+            _state.value = RecordingState.Idle
         }
 
         /** Tear the session down entirely (auto-record OFF / user stop). */

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.autorecorder.app.util.PermissionUtils
+import com.autorecorder.app.BuildConfig
 
 /**
  * A permission can either be a standard runtime permission (grantable via the
@@ -49,12 +50,12 @@ import com.autorecorder.app.util.PermissionUtils
  * runtime grants one-tap in-app and take the user straight to the right system
  * screen for the special-access ones.
  */
-private sealed interface PermKind {
+internal sealed interface PermKind {
     data class Runtime(val permission: String) : PermKind
     data class SpecialAccess(val settingsIntent: () -> Intent) : PermKind
 }
 
-private data class PermItem(
+internal data class PermItem(
     val title: String,
     val why: String,
     val granted: Boolean,
@@ -63,7 +64,7 @@ private data class PermItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PermissionsScreen() {
+fun PermissionsScreen(helperMode: Boolean = BuildConfig.IS_HELPER_APP) {
     val context = LocalContext.current
     var refreshKey by remember { mutableIntStateOf(0) }
 
@@ -80,104 +81,144 @@ fun PermissionsScreen() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { refreshKey++ }
 
-    val runtimePermissions = remember {
+    val runtimePermissions = remember(helperMode) {
         buildList {
             add(android.Manifest.permission.RECORD_AUDIO)
-            add(android.Manifest.permission.READ_PHONE_STATE)
-            add(android.Manifest.permission.READ_CALL_LOG)
-            add(android.Manifest.permission.READ_CONTACTS)
+            if (!helperMode) {
+                add(android.Manifest.permission.READ_PHONE_STATE)
+                add(android.Manifest.permission.READ_CALL_LOG)
+                add(android.Manifest.permission.READ_CONTACTS)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(android.Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }
 
-    val items = remember(refreshKey) {
-        listOf(
-            PermItem(
-                "Microphone",
-                "Needed to include the device mic in recordings.",
-                PermissionUtils.hasMicrophone(context),
-                PermKind.Runtime(android.Manifest.permission.RECORD_AUDIO)
-            ),
-            PermItem(
-                "Notifications",
-                "Required to show the ongoing recording notification (Android 13+).",
-                PermissionUtils.hasNotificationPermission(context),
-                PermKind.Runtime(android.Manifest.permission.POST_NOTIFICATIONS)
-            ),
-            PermItem(
-                "Phone state",
-                "Lets the app detect when a native phone call starts and ends.",
-                PermissionUtils.hasPhoneState(context),
-                PermKind.Runtime(android.Manifest.permission.READ_PHONE_STATE)
-            ),
-            PermItem(
-                "Call log",
-                "Resolves the number and direction of native phone calls for the recording history.",
-                PermissionUtils.hasCallLog(context),
-                PermKind.Runtime(android.Manifest.permission.READ_CALL_LOG)
-            ),
-            PermItem(
-                "Contacts",
-                "Shows the saved contact name and photo for native calls instead of a raw number.",
-                PermissionUtils.hasContacts(context),
-                PermKind.Runtime(android.Manifest.permission.READ_CONTACTS)
-            ),
-            PermItem(
-                "Notification access",
-                "Detects VoIP app calls via their call notifications. Android only lets you enable this from its own screen.",
-                PermissionUtils.hasNotificationListenerAccess(context),
-                PermKind.SpecialAccess { Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
-            ),
-            PermItem(
-                "Accessibility (optional)",
-                "Improves call detection for apps with inconsistent notifications. Android only lets you enable this from its own screen.",
-                PermissionUtils.hasAccessibilityAccess(context),
-                PermKind.SpecialAccess { Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
-            ),
-            PermItem(
-                "Ignore battery optimization",
-                "Strongly recommended: keeps the armed recording session and call detection alive in the background. Your phone otherwise kills them.",
-                PermissionUtils.isIgnoringBatteryOptimizations(context),
-                PermKind.SpecialAccess {
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = android.net.Uri.parse("package:${context.packageName}")
-                    }
-                }
-            ),
-            PermItem(
-                "Full-screen alerts (record while locked)",
-                "Required so the app can show the one-tap re-arm screen over the lock screen when a call arrives while locked. Android keeps this off by default.",
-                PermissionUtils.canUseFullScreenIntent(context),
-                PermKind.SpecialAccess {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+    val items = remember(refreshKey, helperMode) {
+        buildList {
+            add(
+                PermItem(
+                    "Microphone",
+                    if (helperMode) "Required to capture WhatsApp and chat call audio for the main app."
+                    else "Needed to include the device mic in recordings.",
+                    PermissionUtils.hasMicrophone(context),
+                    PermKind.Runtime(android.Manifest.permission.RECORD_AUDIO)
+                )
+            )
+            add(
+                PermItem(
+                    "Notifications",
+                    "Required to show the ongoing recording notification (Android 13+).",
+                    PermissionUtils.hasNotificationPermission(context),
+                    PermKind.Runtime(android.Manifest.permission.POST_NOTIFICATIONS)
+                )
+            )
+            if (!helperMode) {
+                add(
+                    PermItem(
+                        "Phone state",
+                        "Lets the app detect when a native phone call starts and ends.",
+                        PermissionUtils.hasPhoneState(context),
+                        PermKind.Runtime(android.Manifest.permission.READ_PHONE_STATE)
+                    )
+                )
+                add(
+                    PermItem(
+                        "Call log",
+                        "Resolves the number and direction of native phone calls for the recording history.",
+                        PermissionUtils.hasCallLog(context),
+                        PermKind.Runtime(android.Manifest.permission.READ_CALL_LOG)
+                    )
+                )
+                add(
+                    PermItem(
+                        "Contacts",
+                        "Shows the saved contact name and photo for native calls instead of a raw number.",
+                        PermissionUtils.hasContacts(context),
+                        PermKind.Runtime(android.Manifest.permission.READ_CONTACTS)
+                    )
+                )
+            }
+            add(
+                PermItem(
+                    "Notification access",
+                    if (helperMode) "Lets Auto Recorder know when a chat app call starts (via call notifications)."
+                    else "Detects VoIP app calls via their call notifications. Android only lets you enable this from its own screen.",
+                    PermissionUtils.hasNotificationListenerAccess(context),
+                    PermKind.SpecialAccess { Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
+                )
+            )
+            add(
+                PermItem(
+                    "Accessibility (optional)",
+                    "Improves call detection for apps with inconsistent notifications. Android only lets you enable this from its own screen.",
+                    PermissionUtils.hasAccessibilityAccess(context),
+                    PermKind.SpecialAccess { Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
+                )
+            )
+            add(
+                PermItem(
+                    "Ignore battery optimization",
+                    if (helperMode) "Keeps the helper running when Auto Recorder starts a VoIP recording."
+                    else "Strongly recommended: keeps the armed recording session and call detection alive in the background. Your phone otherwise kills them.",
+                    PermissionUtils.isIgnoringBatteryOptimizations(context),
+                    PermKind.SpecialAccess {
+                        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                             data = android.net.Uri.parse("package:${context.packageName}")
                         }
-                    } else {
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = android.net.Uri.fromParts("package", context.packageName, null)
-                        }
                     }
-                }
-            ),
-            PermItem(
-                "Display over other apps",
-                "Lets the app auto-open the re-arm screen right after you unlock, so you only tap “Start now”. Without it, unlock re-arm may be blocked in the background.",
-                PermissionUtils.canDrawOverlays(context),
-                PermKind.SpecialAccess {
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-                        data = android.net.Uri.parse("package:${context.packageName}")
-                    }
-                }
+                )
             )
-        )
+            if (!helperMode) {
+                add(
+                    PermItem(
+                        "Full-screen alerts (record while locked)",
+                        "Required so the app can show the one-tap re-arm screen over the lock screen when a call arrives while locked. Android keeps this off by default.",
+                        PermissionUtils.canUseFullScreenIntent(context),
+                        PermKind.SpecialAccess {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                                    data = android.net.Uri.parse("package:${context.packageName}")
+                                }
+                            } else {
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = android.net.Uri.fromParts("package", context.packageName, null)
+                                }
+                            }
+                        }
+                    )
+                )
+                add(
+                    PermItem(
+                        "Display over other apps",
+                        "Lets the app auto-open the re-arm screen right after you unlock, so you only tap “Start now”. Without it, unlock re-arm may be blocked in the background.",
+                        PermissionUtils.canDrawOverlays(context),
+                        PermKind.SpecialAccess {
+                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
+                                data = android.net.Uri.parse("package:${context.packageName}")
+                            }
+                        }
+                    )
+                )
+            }
+        }
     }
 
     val allRuntimeGranted = items
         .filter { it.kind is PermKind.Runtime }
         .all { it.granted }
+
+    if (helperMode) {
+        HelperPermissionsContent(
+            items = items,
+            allRuntimeGranted = allRuntimeGranted,
+            onGrantAll = { multiLauncher.launch(runtimePermissions.toTypedArray()) },
+            onGrantRuntime = { singleLauncher.launch(it) },
+            onOpenSpecialAccess = { context.startActivity(it) }
+        )
+        return
+    }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Permissions") }) }) { padding ->
         Column(
@@ -188,13 +229,13 @@ fun PermissionsScreen() {
                 .padding(16.dp)
         ) {
             Text(
-                "Screen capture always uses Android's own MediaProjection consent dialog, shown each session. The permissions below are standard, user-granted access — nothing is granted silently.",
+                "Screen capture always uses Android's own MediaProjection consent dialog, shown each session. " +
+                    "The permissions below are standard, user-granted access — nothing is granted silently.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            // One tap requests every runtime permission at once, in-app.
             Button(
                 onClick = { multiLauncher.launch(runtimePermissions.toTypedArray()) },
                 enabled = !allRuntimeGranted,
